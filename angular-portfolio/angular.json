@@ -12,7 +12,10 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/mohan-portfolio",
+            "outputPath": {
+              "base": "dist/mohan-portfolio",
+              "browser": ""
+            },
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
@@ -20,13 +23,30 @@
             "assets": [],
             "styles": ["src/styles.css"],
             "scripts": []
-          }
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "buildTarget": "mohan-portfolio:build"
-          }
+          "configurations": {
+            "production": {
+              "buildTarget": "mohan-portfolio:build:production"
+            },
+            "development": {
+              "buildTarget": "mohan-portfolio:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
         }
       }
     }

@@ -81,6 +81,40 @@
     </div>
   </section>
 
+  <section class="section" id="about" [class.section-focused]="focusedSection() === 'about'">
+    <div class="container">
+      <div class="section-head reveal in-view">
+        <span class="section-kicker">01 / Career Objective</span>
+        <h2>Engineering clean systems from backend APIs to AI diagnostics</h2>
+      </div>
+      <div class="about-grid">
+        <div class="glass-card reveal in-view">
+          <p class="lead-text">
+            Computer Science undergraduate (CGPA 8.77) with hands-on experience building full-stack
+            web applications using <strong>Java, JSP, JavaScript, Spring Boot, and MySQL / Oracle SQL</strong>.
+          </p>
+          <p class="body-text">
+            I combine a strong foundation in Data Structures and Object-Oriented Programming with
+            practical engineering across enterprise cloud workflows (Salesforce Apex &amp; LWC) and
+            deep learning medical imaging systems.
+          </p>
+        </div>
+        <div class="highlight-stack reveal in-view">
+          <div class="highlight-box">
+            <span class="mono-tag">Academic Track</span>
+            <h3>99% SSC &rarr; 94% Inter &rarr; 8.77 CGPA</h3>
+            <p>Consistent academic excellence across school, junior college, and B.Tech CSE.</p>
+          </div>
+          <div class="highlight-box">
+            <span class="mono-tag">Leadership &amp; Community</span>
+            <h3>Tech Fest Student Coordinator</h3>
+            <p>Led planning and on-ground execution for the annual Tech Fest at LBRCE.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="projects" [class.section-focused]="focusedSection() === 'projects'">
     <div class="container">
       <div class="section-head section-head-row reveal in-view">
@@ -152,6 +186,171 @@
     </div>
   </section>
 
+  <section class="section" id="experience" [class.section-focused]="focusedSection() === 'experience'">
+    <div class="container">
+      <div class="section-head reveal in-view">
+        <span class="section-kicker">03 / Journey</span>
+        <h2>Internship &amp; Education</h2>
+      </div>
+      <div class="journey-grid">
+        <div class="journey-col reveal in-view">
+          <h3 class="col-title">Internship Experience</h3>
+          <div class="timeline">
+            <article class="timeline-item">
+              <div class="timeline-marker" aria-hidden="true"></div>
+              <div class="timeline-meta">
+                <span class="timeline-date">May 2025 &ndash; Jul 2025</span>
+                <span class="timeline-org">SmartBridge</span>
+              </div>
+              <h4>Salesforce Developer Virtual Intern</h4>
+              <ul class="detail-list">
+                <li>Completed an intensive virtual internship covering Salesforce Administration, Apex programming, and Lightning Web Components (LWC).</li>
+                <li>Built sample CRM workflows, validation rules, and automation flows.</li>
+                <li>Developed proficiency in SOQL, object relationships, and declarative tools.</li>
+              </ul>
+            </article>
+            <article class="timeline-item">
+              <div class="timeline-marker" aria-hidden="true"></div>
+              <div class="timeline-meta">
+                <span class="timeline-date">Internship Project</span>
+                <span class="timeline-org">CampusSync</span>
+              </div>
+              <h4>CampusSync &mdash; College Club &amp; Fest Event Management Portal</h4>
+              <p class="timeline-place">Built a centralized portal for college club management, fest event scheduling, and participant workflows.</p>
+            </article>
+          </div>
+        </div>
+        <div class="journey-col reveal in-view">
+          <h3 class="col-title">Education</h3>
+          <div class="timeline">
+            <article class="timeline-item">
+              <div class="timeline-marker" aria-hidden="true"></div>
+              <div class="timeline-meta">
+                <span class="timeline-date">Expected April 2027</span>
+                <span class="timeline-score">CGPA: 8.77 (up to 6th Sem)</span>
+              </div>
+              <h4>B.Tech in Computer Science and Engineering</h4>
+              <p class="timeline-place">Lakireddy Bali Reddy College of Engineering</p>
+            </article>
+            <article class="timeline-item">
+              <div class="timeline-marker" aria-hidden="true"></div>
+              <div class="timeline-meta"><span class="timeline-date">2021 &ndash; 2023</span><span class="timeline-score">94%</span></div>
+              <h4>Intermediate (MPC)</h4>
+              <p class="timeline-place">Narayana Junior College</p>
+            </article>
+            <article class="timeline-item">
+              <div class="timeline-marker" aria-hidden="true"></div>
+              <div class="timeline-meta"><span class="timeline-date">2021</span><span class="timeline-score">99%</span></div>
+              <h4>Secondary School Certificate (SSC)</h4>
+              <p class="timeline-place">Mahitha (E.M) High School</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills" [class.section-focused]="focusedSection() === 'skills'">
+    <div class="container">
+      <div class="section-head reveal in-view">
+        <span class="section-kicker">04 / Capabilities</span>
+        <h2>Technical Skills &amp; Stack</h2>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card reveal in-view">
+          <h3>Programming Languages</h3>
+          <div class="pill-wrap">
+            <span class="skill-pill primary">Java</span>
+            <span class="skill-pill primary">SQL</span>
+            <span class="skill-pill">TypeScript</span>
+            <span class="skill-pill">JavaScript</span>
+            <span class="skill-pill">Apex</span>
+          </div>
+        </div>
+        <div class="skill-card reveal in-view">
+          <h3>Core CS Concepts</h3>
+          <div class="pill-wrap">
+            <span class="skill-pill primary">Object-Oriented Programming (OOP)</span>
+            <span class="skill-pill primary">Java Collections Framework</span>
+            <span class="skill-pill primary">Exception Handling</span>
+            <span class="skill-pill">Data Structures &amp; Algorithms</span>
+          </div>
+        </div>
+        <div class="skill-card reveal in-view">
+          <h3>Frameworks &amp; Web</h3>
+          <div class="pill-wrap">
+            <span class="skill-pill primary">Spring Boot</span>
+            <span class="skill-pill">Angular</span>
+            <span class="skill-pill">Spring Data JPA</span>
+            <span class="skill-pill">Hibernate ORM</span>
+            <span class="skill-pill">JSP &amp; Servlets</span>
+            <span class="skill-pill">React</span>
+            <span class="skill-pill">FastAPI</span>
+          </div>
+        </div>
+        <div class="skill-card reveal in-view">
+          <h3>Databases, Cloud &amp; Tools</h3>
+          <div class="pill-wrap">
+            <span class="skill-pill primary">MySQL</span>
+            <span class="skill-pill">Oracle SQL</span>
+            <span class="skill-pill">AWS Cloud</span>
+            <span class="skill-pill">Maven</span>
+            <span class="skill-pill primary">VS Code</span>
+            <span class="skill-pill primary">Eclipse IDE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="credentials" [class.section-focused]="focusedSection() === 'credentials'">
+    <div class="container">
+      <div class="section-head section-head-row reveal in-view">
+        <div>
+          <span class="section-kicker">05 / Recognition</span>
+          <h2>Certifications, Hackathons &amp; Achievements</h2>
+        </div>
+        <div class="filter-bar" role="tablist">
+          <button class="cred-tab" [class.active]="activeCredTab() === 'certifications'" (click)="setCredentialTab('certifications')">Certifications (7)</button>
+          <button class="cred-tab" [class.active]="activeCredTab() === 'hackathons'" (click)="setCredentialTab('hackathons')">Hackathons &amp; Workshops (7)</button>
+          <button class="cred-tab" [class.active]="activeCredTab() === 'achievements'" (click)="setCredentialTab('achievements')">Achievements (4)</button>
+        </div>
+      </div>
+      @if (activeCredTab() === 'certifications') {
+        <div class="cred-grid">
+          @for (item of certifications; track item.title) {
+            <article class="cred-card" [class.highlight-cred]="item.highlight">
+              <span class="cred-issuer">{{ item.issuer }}</span>
+              <h3>{{ item.title }}</h3>
+            </article>
+          }
+        </div>
+      }
+      @if (activeCredTab() === 'hackathons') {
+        <div class="cred-grid">
+          @for (item of hackathons; track item.title) {
+            <article class="cred-card" [class.highlight-cred]="item.highlight">
+              <span class="cred-issuer">{{ item.issuer }}</span>
+              <h3>{{ item.title }}</h3>
+              @if (item.description) { <p>{{ item.description }}</p> }
+            </article>
+          }
+        </div>
+      }
+      @if (activeCredTab() === 'achievements') {
+        <div class="cred-grid two-col">
+          @for (item of achievements; track item.title) {
+            <article class="cred-card" [class.highlight-cred]="item.highlight">
+              <span class="cred-issuer">{{ item.issuer }}</span>
+              <h3>{{ item.title }}</h3>
+              @if (item.description) { <p>{{ item.description }}</p> }
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
   <section class="section" id="contact" [class.section-focused]="focusedSection() === 'contact'">
     <div class="container">
       <div class="contact-shell apple-window reveal in-view">
@@ -164,7 +363,7 @@
           <h2>Let&rsquo;s build something impactful together</h2>
           <div class="contact-items">
             <div class="contact-row">
-              <div><span class="mono-label">Email</span><a href="mailto:dnvtr08@gmail.com">dnvtr08@gmail.com</a></div>
+              <div><span class="mono-label">Email</span><a href="mailto:dnvtr08&#64;gmail.com">dnvtr08&#64;gmail.com</a></div>
               <button class="copy-btn" type="button" (click)="copyText('dnvtr08@gmail.com')">Copy</button>
             </div>
             <div class="contact-row">
@@ -182,7 +381,7 @@
             </div>
             <div class="field">
               <label for="ng-email">Email Address</label>
-              <input id="ng-email" name="email" type="email" [(ngModel)]="senderEmail" required placeholder="jane@company.com" />
+              <input id="ng-email" name="email" type="email" [(ngModel)]="senderEmail" required placeholder="jane&#64;company.com" />
             </div>
             <div class="field">
               <label for="ng-message">Message</label>
@@ -251,7 +450,7 @@
           <div class="modal-arch-bar">
             <span class="mono-tag">Interactive 3D System Architecture</span>
             <span class="arch-hint">
-              {{ selectedArchNode() ? selectedArchNode()!.label + ': ' + selectedArchNode()!.role : 'Click or drag nodes to inspect how skills connect' }}
+              {{ selectedArchNode()?.label ? selectedArchNode()?.label + ': ' + selectedArchNode()?.role : 'Click or drag nodes to inspect how skills connect' }}
             </span>
           </div>
           <div class="modal-arch-viewport">
@@ -276,7 +475,7 @@
           <div class="modal-arch-bar">
             <h4>3D Skill Pipeline &amp; How the Project Works</h4>
             <span class="arch-hint">
-              {{ selectedSkillStage() ? selectedSkillStage()!.title + ' — ' + selectedSkillStage()!.role : 'Drag to orbit · Click any skill stage' }}
+              {{ selectedSkillStage()?.title ? selectedSkillStage()?.title + ' — ' + selectedSkillStage()?.role : 'Drag to orbit · Click any skill stage' }}
             </span>
           </div>
           <div class="modal-skill-3d-viewport">
