@@ -1,0 +1,4 @@
+/* Component-scoped enhancements layered atop src/styles.css */
+:host {
+  display: block;
+}

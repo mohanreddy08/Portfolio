@@ -1,0 +1,315 @@
+<div class="aurora-backdrop" aria-hidden="true">
+  <span class="aurora-orb orb-1"></span>
+  <span class="aurora-orb orb-2"></span>
+  <span class="aurora-orb orb-3"></span>
+</div>
+<canvas #threeBgCanvas id="three-bg" class="three-bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" (click)="$event.preventDefault(); scrollToSection('#top')">
+      <span class="brand-mark" aria-hidden="true">MR</span>
+      <span class="brand-text">mohan.dev</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary Navigation">
+      @for (item of dockItems.slice(1); track item.id) {
+        <a
+          [href]="item.href"
+          [class.active]="focusedSection() === item.id"
+          (click)="$event.preventDefault(); scrollToSection(item.href)"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="header-actions">
+      <button class="fx-toggle-btn" type="button" [attr.aria-pressed]="sfx.enabled()" (click)="toggleSfx()">
+        <span class="fx-dot sfx-dot" aria-hidden="true"></span>
+        <span>SFX</span>
+      </button>
+      <button class="fx-toggle-btn" type="button" [attr.aria-pressed]="fxEnabled()" (click)="toggleFx()">
+        <span class="fx-dot" aria-hidden="true"></span>
+        <span>3D FX</span>
+      </button>
+      <button class="icon-btn" type="button" (click)="toggleTheme()" aria-label="Toggle theme">
+        <span>{{ theme() === 'dark' ? '☀' : '☾' }}</span>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress-bar" [style.transform]="'scaleX(' + scrollProgress() + ')'"></div>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="hero section" id="hero" [class.section-focused]="focusedSection() === 'hero'">
+    <div class="container hero-grid">
+      <div class="hero-copy reveal in-view">
+        <div class="status-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>B.Tech CSE &rsquo;27 &middot; Angular + TypeScript + Java Full-Stack</span>
+        </div>
+        <h1>Mohan Reddy<br /><span class="accent-gradient">Devireddy</span></h1>
+        <p class="hero-subtitle">
+          Full-Stack Java Developer &amp; Deep Learning Researcher crafting reliable web platforms with
+          <strong>Spring Boot, Hibernate, SQL</strong>, and medical imaging AI pipelines.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#projects" (click)="$event.preventDefault(); sfx.play('ctaPrimary'); scrollToSection('#projects')">
+            Explore Projects
+          </a>
+          <a class="btn btn-secondary" href="#contact" (click)="$event.preventDefault(); sfx.play('ctaSecondary'); scrollToSection('#contact')">
+            Get in Touch
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero-card apple-window reveal in-view">
+        <div class="apple-window-bar" aria-hidden="true">
+          <div class="apple-lights"><span></span><span></span><span></span></div>
+          <span class="apple-window-title">profile.app &mdash; Mohan Reddy D.</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-item"><span class="metric-value">8.77</span><span class="metric-label">B.Tech CGPA (6th Sem)</span></div>
+          <div class="metric-item"><span class="metric-value">2nd</span><span class="metric-label">IEEE GENESIS 2026</span></div>
+          <div class="metric-item"><span class="metric-value">AWS</span><span class="metric-label">Cloud Practitioner</span></div>
+          <div class="metric-item"><span class="metric-value">5+</span><span class="metric-label">Full-Stack &amp; AI Builds</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="projects" [class.section-focused]="focusedSection() === 'projects'">
+    <div class="container">
+      <div class="section-head section-head-row reveal in-view">
+        <div>
+          <span class="section-kicker">02 / Selected Work</span>
+          <h2>Projects &amp; Engineering Case Studies</h2>
+        </div>
+        <div class="projects-toolbar">
+          <a
+            class="btn btn-secondary btn-sm"
+            href="https://github.com/mohanreddy08?tab=repositories"
+            target="_blank"
+            rel="noopener noreferrer"
+            (click)="sfx.play('repo')"
+          >
+            All GitHub Repos
+          </a>
+          <div class="filter-bar" role="tablist">
+            <button class="filter-btn" [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">All (5)</button>
+            <button class="filter-btn" [class.active]="activeFilter() === 'ai'" (click)="setFilter('ai')">AI &amp; ML</button>
+            <button class="filter-btn" [class.active]="activeFilter() === 'fullstack'" (click)="setFilter('fullstack')">Full-Stack</button>
+            <button class="filter-btn" [class.active]="activeFilter() === 'frontend'" (click)="setFilter('frontend')">Frontend</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="projects-grid">
+        @for (project of filteredProjects(); track project.id) {
+          <article
+            class="project-card reveal in-view"
+            [class.featured-project]="project.featured"
+            [attr.data-fx]="project.fx"
+          >
+            <div class="project-top">
+              <span
+                class="project-badge"
+                [class.badge-ongoing]="project.badgeVariant === 'ongoing'"
+                [class.badge-intern]="project.badgeVariant === 'intern'"
+              >
+                {{ project.badge }}
+              </span>
+              <span class="project-date">{{ project.date }}</span>
+            </div>
+            <h3>{{ project.title }}</h3>
+            <p class="project-subtitle">{{ project.subtitle }}</p>
+            <p class="project-summary">{{ project.summary }}</p>
+            <ul class="tag-list">
+              @for (tag of project.cardTags; track tag) {
+                <li>{{ tag }}</li>
+              }
+            </ul>
+            <div class="project-actions">
+              <button class="btn-link open-project-btn" type="button" (click)="openProjectModal(project)">
+                {{ project.actionLabel }} &rarr;
+              </button>
+              <a
+                class="repo-pill-link"
+                [href]="project.githubUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                (click)="sfx.play('repo')"
+              >
+                GitHub Repo &nearr;
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact" [class.section-focused]="focusedSection() === 'contact'">
+    <div class="container">
+      <div class="contact-shell apple-window reveal in-view">
+        <div class="apple-window-bar contact-window-bar" aria-hidden="true">
+          <div class="apple-lights"><span></span><span></span><span></span></div>
+          <span class="apple-window-title">Mail.app &mdash; Automated Inquiry</span>
+        </div>
+        <div class="contact-info">
+          <span class="section-kicker">06 / Contact</span>
+          <h2>Let&rsquo;s build something impactful together</h2>
+          <div class="contact-items">
+            <div class="contact-row">
+              <div><span class="mono-label">Email</span><a href="mailto:dnvtr08@gmail.com">dnvtr08@gmail.com</a></div>
+              <button class="copy-btn" type="button" (click)="copyText('dnvtr08@gmail.com')">Copy</button>
+            </div>
+            <div class="contact-row">
+              <div><span class="mono-label">Phone</span><a href="tel:+919912172482">+91 99121 72482</a></div>
+              <button class="copy-btn" type="button" (click)="copyText('+91 99121 72482')">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form-wrap">
+          <form class="contact-form" (ngSubmit)="submitContact()">
+            <div class="field">
+              <label for="ng-name">Your Name</label>
+              <input id="ng-name" name="name" [(ngModel)]="senderName" required placeholder="Jane Doe" />
+            </div>
+            <div class="field">
+              <label for="ng-email">Email Address</label>
+              <input id="ng-email" name="email" type="email" [(ngModel)]="senderEmail" required placeholder="jane@company.com" />
+            </div>
+            <div class="field">
+              <label for="ng-message">Message</label>
+              <textarea id="ng-message" name="message" rows="4" [(ngModel)]="senderMessage" required></textarea>
+            </div>
+            <button class="btn btn-primary btn-full" type="submit" [disabled]="sendingEmail()">
+              {{ sendingEmail() ? 'Sending...' : 'Send Message' }}
+            </button>
+          </form>
+
+          @if (emailResult().visible) {
+            <div class="contact-result" [class.is-fallback]="emailResult().fallback">
+              <div class="contact-result-head">
+                <span class="mono-tag">{{ emailResult().badge }}</span>
+                <p>{{ emailResult().preview }}</p>
+              </div>
+              <div class="contact-result-actions">
+                <a class="btn btn-primary btn-sm" [href]="emailResult().gmailUrl" target="_blank" rel="noopener noreferrer" (click)="sfx.play('ctaPrimary')">
+                  Open in Gmail Web &nearr;
+                </a>
+                <a class="btn btn-secondary btn-sm" [href]="emailResult().mailtoUrl" (click)="sfx.play('ctaSecondary')">
+                  Default Mail App
+                </a>
+                <button class="copy-btn" type="button" (click)="copyText(emailResult().plainText)">Copy Message</button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="apple-dock" aria-label="Quick Dock Navigation">
+  @for (item of dockItems; track item.id; let i = $index) {
+    <a
+      class="dock-item"
+      [attr.data-section]="item.id"
+      [class.active]="focusedSection() === item.id"
+      [href]="item.href"
+      (click)="$event.preventDefault(); scrollToSection(item.href, i)"
+    >
+      <span class="dock-tooltip">{{ item.label }}</span>
+      <span>{{ item.label[0] }}</span>
+    </a>
+  }
+</nav>
+
+@if (selectedProject(); as proj) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true" (click)="closeProjectModal()">
+    <div class="modal-dialog apple-window" (click)="$event.stopPropagation()">
+      <div class="apple-window-bar modal-window-bar" aria-hidden="true">
+        <div class="apple-lights"><span></span><span></span><span></span></div>
+        <span class="apple-window-title">Project Inspector &mdash; 3D Blueprint</span>
+      </div>
+      <div class="modal-header">
+        <div>
+          <span class="mono-tag">{{ proj.category }}</span>
+          <h3>{{ proj.title }}</h3>
+          <p class="modal-date">{{ proj.date }}</p>
+        </div>
+        <button class="icon-btn" type="button" (click)="closeProjectModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-arch-stage">
+          <div class="modal-arch-bar">
+            <span class="mono-tag">Interactive 3D System Architecture</span>
+            <span class="arch-hint">
+              {{ selectedArchNode() ? selectedArchNode()!.label + ': ' + selectedArchNode()!.role : 'Click or drag nodes to inspect how skills connect' }}
+            </span>
+          </div>
+          <div class="modal-arch-viewport">
+            <canvas #modalArchCanvas id="modal-arch-canvas" aria-hidden="true"></canvas>
+            <div class="arch-labels">
+              @for (node of proj.arch.nodes; track node.label; let idx = $index) {
+                <button
+                  type="button"
+                  class="arch-node-pill"
+                  [class.is-selected]="selectedArchNode()?.label === node.label"
+                  [style.transform]="archPillPositions()[idx] ? 'translate3d(' + archPillPositions()[idx].x + 'px,' + (archPillPositions()[idx].y - 20) + 'px,0) translate(-50%,-50%)' : ''"
+                  (click)="selectArchNode(node)"
+                >
+                  {{ node.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-how-box">
+          <div class="modal-arch-bar">
+            <h4>3D Skill Pipeline &amp; How the Project Works</h4>
+            <span class="arch-hint">
+              {{ selectedSkillStage() ? selectedSkillStage()!.title + ' — ' + selectedSkillStage()!.role : 'Drag to orbit · Click any skill stage' }}
+            </span>
+          </div>
+          <div class="modal-skill-3d-viewport">
+            <canvas #modalSkillCanvas id="modal-skill-3d-canvas" aria-hidden="true"></canvas>
+            <div class="arch-labels">
+              @for (step of proj.skillFlow; track step.title; let idx = $index) {
+                <button
+                  type="button"
+                  class="arch-node-pill"
+                  [class.is-selected]="selectedSkillStage()?.title === step.title"
+                  [style.transform]="skillPillPositions()[idx] ? 'translate3d(' + skillPillPositions()[idx].x + 'px,' + (skillPillPositions()[idx].y - 20) + 'px,0) translate(-50%,-50%)' : ''"
+                  (click)="selectSkillStage(step)"
+                >
+                  {{ idx + 1 }}. {{ step.title }}
+                </button>
+              }
+            </div>
+          </div>
+          <p class="modal-how-text">{{ proj.howItWorks }}</p>
+        </div>
+
+        <p class="modal-summary">{{ proj.summary }}</p>
+        <h4>Key Highlights &amp; Architecture</h4>
+        <ul class="detail-list">
+          @for (bullet of proj.bullets; track bullet) {
+            <li>{{ bullet }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toastMessage()) {
+  <div class="toast" role="status" aria-live="polite">{{ toastMessage() }}</div>
+}
