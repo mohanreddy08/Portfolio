@@ -1,4 +1,19 @@
-import { CredentialItem, DockNavItem, ProjectItem } from '../models/portfolio.model';
+import { CredentialItem, DockNavItem, ProjectItem, SkillOrbitItem } from '../models/portfolio.model';
+
+export const SKILL_ORBIT_NODES: SkillOrbitItem[] = [
+  { label: 'Java', detail: 'Core: OOP, Collections, Exception Handling' },
+  { label: 'Spring Boot', detail: 'Backend: REST APIs, Spring MVC, Data JPA' },
+  { label: 'Hibernate ORM', detail: 'Persistence: Entity Mapping & Transactions' },
+  { label: 'Oracle SQL', detail: 'Database: Normalized Enterprise Schemas' },
+  { label: 'MySQL', detail: 'Database: Relational Schemas & Queries' },
+  { label: 'React', detail: 'Frontend: LARYNX-AI Clinical Interface' },
+  { label: 'FastAPI', detail: 'AI API: Automated Lesion Inference' },
+  { label: 'EfficientNet-B3', detail: 'Deep Learning: Feature Extraction' },
+  { label: 'ConvNeXt', detail: 'Deep Learning: Hybrid Feature Fusion' },
+  { label: 'AWS Cloud', detail: 'Certified Cloud Practitioner (Oct 2025)' },
+  { label: 'Salesforce LWC', detail: 'Internship: Apex, SOQL & CRM Flows' },
+  { label: 'HTML5 / CSS3 / JS', detail: 'Frontend: Responsive Grid, Flexbox, DOM' }
+];
 
 export const DOCK_ITEMS: DockNavItem[] = [
   { id: 'hero', href: '#top', label: 'Home' },

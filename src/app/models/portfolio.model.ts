@@ -76,3 +76,8 @@ export interface DockNavItem {
   href: string;
   label: string;
 }
+
+export interface SkillOrbitItem {
+  label: string;
+  detail: string;
+}

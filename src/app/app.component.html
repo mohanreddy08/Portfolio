@@ -4,10 +4,19 @@
   <span class="aurora-orb orb-3"></span>
 </div>
 <canvas #threeBgCanvas id="three-bg" class="three-bg" aria-hidden="true"></canvas>
+<div
+  class="cursor-glow"
+  id="cursor-glow"
+  aria-hidden="true"
+  [style.opacity]="cursorVisible() ? '1' : '0'"
+  [style.left.px]="cursorX()"
+  [style.top.px]="cursorY()"
+></div>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="#top" (click)="$event.preventDefault(); scrollToSection('#top')">
+    <a class="brand" href="#top" (click)="$event.preventDefault(); scrollToSection('#top')" aria-label="Mohan Reddy Devireddy Home">
       <span class="brand-mark" aria-hidden="true">MR</span>
       <span class="brand-text">mohan.dev</span>
     </a>
@@ -25,31 +34,57 @@
     </nav>
 
     <div class="header-actions">
-      <button class="fx-toggle-btn" type="button" [attr.aria-pressed]="sfx.enabled()" (click)="toggleSfx()">
+      <button class="fx-toggle-btn" id="sfx-toggle" type="button" [attr.aria-pressed]="sfx.enabled()" (click)="toggleSfx()" title="Toggle UI sound effects">
         <span class="fx-dot sfx-dot" aria-hidden="true"></span>
         <span>SFX</span>
       </button>
-      <button class="fx-toggle-btn" type="button" [attr.aria-pressed]="fxEnabled()" (click)="toggleFx()">
+      <button class="fx-toggle-btn" id="fx-toggle" type="button" [attr.aria-pressed]="fxEnabled()" (click)="toggleFx()" title="Toggle 3D WebGL effects">
         <span class="fx-dot" aria-hidden="true"></span>
         <span>3D FX</span>
       </button>
-      <button class="icon-btn" type="button" (click)="toggleTheme()" aria-label="Toggle theme">
-        <span>{{ theme() === 'dark' ? '☀' : '☾' }}</span>
+      <button class="icon-btn" id="theme-toggle" type="button" (click)="toggleTheme()" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <button
+        class="icon-btn mobile-menu-btn"
+        id="mobile-menu-toggle"
+        type="button"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="mobile-nav"
+        aria-label="Open navigation menu"
+        (click)="toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
       </button>
     </div>
   </div>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile Navigation" [hidden]="!mobileMenuOpen()">
+    @for (item of dockItems.slice(1); track item.id) {
+      <a [href]="item.href" (click)="$event.preventDefault(); scrollToSection(item.href)">{{ item.label }}</a>
+    }
+  </nav>
   <div class="scroll-progress" aria-hidden="true">
     <div class="scroll-progress-bar" [style.transform]="'scaleX(' + scrollProgress() + ')'"></div>
   </div>
 </header>
 
 <main id="main-content">
+  <!-- Hero -->
   <section class="hero section" id="hero" [class.section-focused]="focusedSection() === 'hero'">
     <div class="container hero-grid">
       <div class="hero-copy reveal in-view">
         <div class="status-pill">
           <span class="pulse-dot" aria-hidden="true"></span>
-          <span>B.Tech CSE &rsquo;27 &middot; Angular + TypeScript + Java Full-Stack</span>
+          <span>B.Tech CSE &rsquo;27 &middot; Angular + TypeScript + TailwindCSS + Java</span>
         </div>
         <h1>Mohan Reddy<br /><span class="accent-gradient">Devireddy</span></h1>
         <p class="hero-subtitle">
@@ -59,17 +94,44 @@
         <div class="hero-cta">
           <a class="btn btn-primary" href="#projects" (click)="$event.preventDefault(); sfx.play('ctaPrimary'); scrollToSection('#projects')">
             Explore Projects
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"></path>
+            </svg>
           </a>
           <a class="btn btn-secondary" href="#contact" (click)="$event.preventDefault(); sfx.play('ctaSecondary'); scrollToSection('#contact')">
             Get in Touch
           </a>
         </div>
+        <div class="social-row" aria-label="Developer Profiles">
+          <a href="https://github.com/mohanreddy08" target="_blank" rel="noopener noreferrer" class="social-chip" (click)="sfx.play('social')">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/devireddy-mohan-reddy-25617b2ba" target="_blank" rel="noopener noreferrer" class="social-chip" (click)="sfx.play('social')">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"></path></svg>
+            LinkedIn
+          </a>
+          <a href="https://leetcode.com/u/mohan_reddy_2005/" target="_blank" rel="noopener noreferrer" class="social-chip" (click)="sfx.play('social')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 4-8 8 8 8M18 12h-7"></path></svg>
+            LeetCode
+          </a>
+        </div>
       </div>
 
-      <aside class="hero-card apple-window reveal in-view">
+      <aside class="hero-card apple-window reveal in-view" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
         <div class="apple-window-bar" aria-hidden="true">
           <div class="apple-lights"><span></span><span></span><span></span></div>
           <span class="apple-window-title">profile.app &mdash; Mohan Reddy D.</span>
+        </div>
+        <div class="profile-head">
+          <div class="avatar-frame">
+            <div class="avatar-fallback" style="display: flex;" aria-label="Mohan Reddy Devireddy monogram">MR</div>
+          </div>
+          <div>
+            <p class="mono-label">Vijayawada, India</p>
+            <h2 class="card-name">Mohan Reddy D.</h2>
+            <p class="card-role">CS Undergraduate &middot; LBRCE</p>
+          </div>
         </div>
         <div class="metrics-grid">
           <div class="metric-item"><span class="metric-value">8.77</span><span class="metric-label">B.Tech CGPA (6th Sem)</span></div>
@@ -77,10 +139,15 @@
           <div class="metric-item"><span class="metric-value">AWS</span><span class="metric-label">Cloud Practitioner</span></div>
           <div class="metric-item"><span class="metric-value">5+</span><span class="metric-label">Full-Stack &amp; AI Builds</span></div>
         </div>
+        <div class="terminal-snippet" aria-label="Core Focus">
+          <div class="terminal-bar"><span></span><span></span><span></span><small>stack.json</small></div>
+          <pre><code>{{ stackSnippet }}</code></pre>
+        </div>
       </aside>
     </div>
   </section>
 
+  <!-- About -->
   <section class="section" id="about" [class.section-focused]="focusedSection() === 'about'">
     <div class="container">
       <div class="section-head reveal in-view">
@@ -96,25 +163,27 @@
           <p class="body-text">
             I combine a strong foundation in Data Structures and Object-Oriented Programming with
             practical engineering across enterprise cloud workflows (Salesforce Apex &amp; LWC) and
-            deep learning medical imaging systems.
+            deep learning medical imaging systems. Passionate about writing clean, efficient code
+            and contributing to high-impact software engineering teams.
           </p>
         </div>
         <div class="highlight-stack reveal in-view">
-          <div class="highlight-box">
+          <div class="highlight-box" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
             <span class="mono-tag">Academic Track</span>
             <h3>99% SSC &rarr; 94% Inter &rarr; 8.77 CGPA</h3>
             <p>Consistent academic excellence across school, junior college, and B.Tech CSE.</p>
           </div>
-          <div class="highlight-box">
+          <div class="highlight-box" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
             <span class="mono-tag">Leadership &amp; Community</span>
             <h3>Tech Fest Student Coordinator</h3>
-            <p>Led planning and on-ground execution for the annual Tech Fest at LBRCE.</p>
+            <p>Led planning and on-ground execution for the annual Tech Fest at LBRCE and competed across inter-college hackathons.</p>
           </div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- Projects -->
   <section class="section" id="projects" [class.section-focused]="focusedSection() === 'projects'">
     <div class="container">
       <div class="section-head section-head-row reveal in-view">
@@ -132,7 +201,7 @@
           >
             All GitHub Repos
           </a>
-          <div class="filter-bar" role="tablist">
+          <div class="filter-bar" role="tablist" aria-label="Filter projects by category">
             <button class="filter-btn" [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">All (5)</button>
             <button class="filter-btn" [class.active]="activeFilter() === 'ai'" (click)="setFilter('ai')">AI &amp; ML</button>
             <button class="filter-btn" [class.active]="activeFilter() === 'fullstack'" (click)="setFilter('fullstack')">Full-Stack</button>
@@ -147,6 +216,8 @@
             class="project-card reveal in-view"
             [class.featured-project]="project.featured"
             [attr.data-fx]="project.fx"
+            (pointermove)="onCardMove($event)"
+            (pointerleave)="onCardLeave($event)"
           >
             <div class="project-top">
               <span
@@ -168,7 +239,10 @@
             </ul>
             <div class="project-actions">
               <button class="btn-link open-project-btn" type="button" (click)="openProjectModal(project)">
-                {{ project.actionLabel }} &rarr;
+                {{ project.actionLabel }}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7"></path>
+                </svg>
               </button>
               <a
                 class="repo-pill-link"
@@ -186,6 +260,7 @@
     </div>
   </section>
 
+  <!-- Experience & Education -->
   <section class="section" id="experience" [class.section-focused]="focusedSection() === 'experience'">
     <div class="container">
       <div class="section-head reveal in-view">
@@ -196,7 +271,7 @@
         <div class="journey-col reveal in-view">
           <h3 class="col-title">Internship Experience</h3>
           <div class="timeline">
-            <article class="timeline-item">
+            <article class="timeline-item" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-meta">
                 <span class="timeline-date">May 2025 &ndash; Jul 2025</span>
@@ -205,11 +280,11 @@
               <h4>Salesforce Developer Virtual Intern</h4>
               <ul class="detail-list">
                 <li>Completed an intensive virtual internship covering Salesforce Administration, Apex programming, and Lightning Web Components (LWC).</li>
-                <li>Built sample CRM workflows, validation rules, and automation flows.</li>
-                <li>Developed proficiency in SOQL, object relationships, and declarative tools.</li>
+                <li>Built sample CRM workflows, validation rules, and automation flows, gaining hands-on exposure to enterprise cloud application development.</li>
+                <li>Developed proficiency in SOQL, object relationships, and declarative tools used in industry-grade Salesforce implementations.</li>
               </ul>
             </article>
-            <article class="timeline-item">
+            <article class="timeline-item" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-meta">
                 <span class="timeline-date">Internship Project</span>
@@ -223,7 +298,7 @@
         <div class="journey-col reveal in-view">
           <h3 class="col-title">Education</h3>
           <div class="timeline">
-            <article class="timeline-item">
+            <article class="timeline-item" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-meta">
                 <span class="timeline-date">Expected April 2027</span>
@@ -232,13 +307,13 @@
               <h4>B.Tech in Computer Science and Engineering</h4>
               <p class="timeline-place">Lakireddy Bali Reddy College of Engineering</p>
             </article>
-            <article class="timeline-item">
+            <article class="timeline-item" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-meta"><span class="timeline-date">2021 &ndash; 2023</span><span class="timeline-score">94%</span></div>
               <h4>Intermediate (MPC)</h4>
               <p class="timeline-place">Narayana Junior College</p>
             </article>
-            <article class="timeline-item">
+            <article class="timeline-item" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
               <div class="timeline-marker" aria-hidden="true"></div>
               <div class="timeline-meta"><span class="timeline-date">2021</span><span class="timeline-score">99%</span></div>
               <h4>Secondary School Certificate (SSC)</h4>
@@ -250,14 +325,49 @@
     </div>
   </section>
 
+  <!-- Skills + 3D Constellation -->
   <section class="section" id="skills" [class.section-focused]="focusedSection() === 'skills'">
     <div class="container">
       <div class="section-head reveal in-view">
         <span class="section-kicker">04 / Capabilities</span>
         <h2>Technical Skills &amp; Stack</h2>
       </div>
+
+      <div class="orbit-stage-card apple-window reveal in-view" aria-label="Interactive 3D Tech Stack Orbit">
+        <div class="apple-window-bar" aria-hidden="true">
+          <div class="apple-lights"><span></span><span></span><span></span></div>
+          <span class="apple-window-title">constellation.3d &mdash; Stack Inspector</span>
+        </div>
+        <div class="orbit-stage-head">
+          <div>
+            <span class="mono-tag">Interactive Three.js 3D Constellation</span>
+            <h3>Drag to rotate &middot; Hover nodes to inspect stack</h3>
+          </div>
+          <span class="orbit-hint">{{ activeOrbitNode() }}</span>
+        </div>
+        <div class="orbit-viewport" #skillsOrbitViewport>
+          <canvas #skillsOrbitCanvas id="skills-3d-canvas" aria-hidden="true"></canvas>
+          <div class="orbit-labels">
+            @for (item of orbitNodes; track item.label; let idx = $index) {
+              <button
+                type="button"
+                class="orbit-node-label"
+                [class.is-highlighted]="highlightedOrbitLabel() === item.label"
+                [style.transform]="orbitPositions()[idx] ? 'translate3d(' + orbitPositions()[idx].x + 'px,' + orbitPositions()[idx].y + 'px,0) translate(-50%,-50%) scale(' + (0.78 + orbitPositions()[idx].depth * 0.34).toFixed(3) + ')' : ''"
+                [style.opacity]="orbitPositions()[idx] ? (0.42 + orbitPositions()[idx].depth * 0.58).toFixed(2) : '1'"
+                [style.zIndex]="orbitPositions()[idx] ? (orbitPositions()[idx].depth * 100).toFixed(0) : '1'"
+                (mouseenter)="inspectOrbitNode(item, false)"
+                (click)="inspectOrbitNode(item, true)"
+              >
+                {{ item.label }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
       <div class="skills-grid">
-        <div class="skill-card reveal in-view">
+        <div class="skill-card reveal in-view" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
           <h3>Programming Languages</h3>
           <div class="pill-wrap">
             <span class="skill-pill primary">Java</span>
@@ -265,22 +375,25 @@
             <span class="skill-pill">TypeScript</span>
             <span class="skill-pill">JavaScript</span>
             <span class="skill-pill">Apex</span>
+            <span class="skill-pill">Python (ML / Coursework)</span>
           </div>
         </div>
-        <div class="skill-card reveal in-view">
+        <div class="skill-card reveal in-view" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
           <h3>Core CS Concepts</h3>
           <div class="pill-wrap">
             <span class="skill-pill primary">Object-Oriented Programming (OOP)</span>
             <span class="skill-pill primary">Java Collections Framework</span>
             <span class="skill-pill primary">Exception Handling</span>
-            <span class="skill-pill">Data Structures &amp; Algorithms</span>
+            <span class="skill-pill">Data Structures &amp; Algorithms (Basic)</span>
           </div>
         </div>
-        <div class="skill-card reveal in-view">
+        <div class="skill-card reveal in-view" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
           <h3>Frameworks &amp; Web</h3>
           <div class="pill-wrap">
-            <span class="skill-pill primary">Spring Boot</span>
+            <span class="skill-pill primary">Spring Core</span>
+            <span class="skill-pill">Spring Boot</span>
             <span class="skill-pill">Angular</span>
+            <span class="skill-pill">TailwindCSS</span>
             <span class="skill-pill">Spring Data JPA</span>
             <span class="skill-pill">Hibernate ORM</span>
             <span class="skill-pill">JSP &amp; Servlets</span>
@@ -288,11 +401,12 @@
             <span class="skill-pill">FastAPI</span>
           </div>
         </div>
-        <div class="skill-card reveal in-view">
+        <div class="skill-card reveal in-view" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
           <h3>Databases, Cloud &amp; Tools</h3>
           <div class="pill-wrap">
             <span class="skill-pill primary">MySQL</span>
             <span class="skill-pill">Oracle SQL</span>
+            <span class="skill-pill">SOQL</span>
             <span class="skill-pill">AWS Cloud</span>
             <span class="skill-pill">Maven</span>
             <span class="skill-pill primary">VS Code</span>
@@ -303,6 +417,7 @@
     </div>
   </section>
 
+  <!-- Credentials -->
   <section class="section" id="credentials" [class.section-focused]="focusedSection() === 'credentials'">
     <div class="container">
       <div class="section-head section-head-row reveal in-view">
@@ -310,16 +425,17 @@
           <span class="section-kicker">05 / Recognition</span>
           <h2>Certifications, Hackathons &amp; Achievements</h2>
         </div>
-        <div class="filter-bar" role="tablist">
+        <div class="filter-bar" role="tablist" aria-label="Credentials categories">
           <button class="cred-tab" [class.active]="activeCredTab() === 'certifications'" (click)="setCredentialTab('certifications')">Certifications (7)</button>
           <button class="cred-tab" [class.active]="activeCredTab() === 'hackathons'" (click)="setCredentialTab('hackathons')">Hackathons &amp; Workshops (7)</button>
           <button class="cred-tab" [class.active]="activeCredTab() === 'achievements'" (click)="setCredentialTab('achievements')">Achievements (4)</button>
         </div>
       </div>
+
       @if (activeCredTab() === 'certifications') {
         <div class="cred-grid">
           @for (item of certifications; track item.title) {
-            <article class="cred-card" [class.highlight-cred]="item.highlight">
+            <article class="cred-card" [class.highlight-cred]="item.highlight" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
               <span class="cred-issuer">{{ item.issuer }}</span>
               <h3>{{ item.title }}</h3>
             </article>
@@ -329,7 +445,7 @@
       @if (activeCredTab() === 'hackathons') {
         <div class="cred-grid">
           @for (item of hackathons; track item.title) {
-            <article class="cred-card" [class.highlight-cred]="item.highlight">
+            <article class="cred-card" [class.highlight-cred]="item.highlight" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
               <span class="cred-issuer">{{ item.issuer }}</span>
               <h3>{{ item.title }}</h3>
               @if (item.description) { <p>{{ item.description }}</p> }
@@ -340,7 +456,7 @@
       @if (activeCredTab() === 'achievements') {
         <div class="cred-grid two-col">
           @for (item of achievements; track item.title) {
-            <article class="cred-card" [class.highlight-cred]="item.highlight">
+            <article class="cred-card" [class.highlight-cred]="item.highlight" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
               <span class="cred-issuer">{{ item.issuer }}</span>
               <h3>{{ item.title }}</h3>
               @if (item.description) { <p>{{ item.description }}</p> }
@@ -351,6 +467,7 @@
     </div>
   </section>
 
+  <!-- Contact -->
   <section class="section" id="contact" [class.section-focused]="focusedSection() === 'contact'">
     <div class="container">
       <div class="contact-shell apple-window reveal in-view">
@@ -361,14 +478,21 @@
         <div class="contact-info">
           <span class="section-kicker">06 / Contact</span>
           <h2>Let&rsquo;s build something impactful together</h2>
+          <p class="body-text">
+            I&rsquo;m actively looking for software development and full-stack engineering internships
+            or entry-level opportunities. Reach out directly via email, phone, or the quick message form.
+          </p>
           <div class="contact-items">
             <div class="contact-row">
-              <div><span class="mono-label">Email</span><a href="mailto:dnvtr08&#64;gmail.com">dnvtr08&#64;gmail.com</a></div>
-              <button class="copy-btn" type="button" (click)="copyText('dnvtr08@gmail.com')">Copy</button>
+              <div><span class="mono-label">Email</span><a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a></div>
+              <button class="copy-btn" type="button" (click)="copyText(contactEmail)">Copy</button>
             </div>
             <div class="contact-row">
-              <div><span class="mono-label">Phone</span><a href="tel:+919912172482">+91 99121 72482</a></div>
-              <button class="copy-btn" type="button" (click)="copyText('+91 99121 72482')">Copy</button>
+              <div><span class="mono-label">Phone</span><a href="tel:+919912172482">{{ contactPhone }}</a></div>
+              <button class="copy-btn" type="button" (click)="copyText(contactPhone)">Copy</button>
+            </div>
+            <div class="contact-row">
+              <div><span class="mono-label">Location</span><span>Vijayawada, Andhra Pradesh, India</span></div>
             </div>
           </div>
         </div>
@@ -385,9 +509,9 @@
             </div>
             <div class="field">
               <label for="ng-message">Message</label>
-              <textarea id="ng-message" name="message" rows="4" [(ngModel)]="senderMessage" required></textarea>
+              <textarea id="ng-message" name="message" rows="4" [(ngModel)]="senderMessage" required placeholder="Hi Mohan, we'd love to chat about a full-stack role..."></textarea>
             </div>
-            <button class="btn btn-primary btn-full" type="submit" [disabled]="sendingEmail()">
+            <button class="btn btn-primary btn-full" id="compose-submit-btn" type="submit" [disabled]="sendingEmail()">
               {{ sendingEmail() ? 'Sending...' : 'Send Message' }}
             </button>
           </form>
@@ -415,6 +539,19 @@
   </section>
 </main>
 
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>&copy; {{ currentYear }} Mohan Reddy Devireddy &middot; Vijayawada, India</p>
+    <div class="footer-links">
+      <a href="https://github.com/mohanreddy08" target="_blank" rel="noopener noreferrer" (click)="sfx.play('nav')">GitHub</a>
+      <a href="https://www.linkedin.com/in/devireddy-mohan-reddy-25617b2ba" target="_blank" rel="noopener noreferrer" (click)="sfx.play('nav')">LinkedIn</a>
+      <a href="https://leetcode.com/u/mohan_reddy_2005/" target="_blank" rel="noopener noreferrer" (click)="sfx.play('nav')">LeetCode</a>
+      <a href="#top" (click)="$event.preventDefault(); scrollToSection('#top')">Back to top &uarr;</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Apple Floating Glass Dock -->
 <nav class="apple-dock" aria-label="Quick Dock Navigation">
   @for (item of dockItems; track item.id; let i = $index) {
     <a
@@ -422,14 +559,38 @@
       [attr.data-section]="item.id"
       [class.active]="focusedSection() === item.id"
       [href]="item.href"
+      [attr.aria-label]="item.label"
       (click)="$event.preventDefault(); scrollToSection(item.href, i)"
     >
+      @switch (item.id) {
+        @case ('hero') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+        }
+        @case ('about') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"></path></svg>
+        }
+        @case ('projects') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M8 20h8M12 18v2"></path></svg>
+        }
+        @case ('experience') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        }
+        @case ('skills') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"></path></svg>
+        }
+        @case ('credentials') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="9" r="5"></circle><path d="M9 13.5 7.5 21 12 18.5 16.5 21 15 13.5"></path></svg>
+        }
+        @case ('contact') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
+        }
+      }
       <span class="dock-tooltip">{{ item.label }}</span>
-      <span>{{ item.label[0] }}</span>
     </a>
   }
 </nav>
 
+<!-- Project Inspector Modal -->
 @if (selectedProject(); as proj) {
   <div class="modal-backdrop" role="dialog" aria-modal="true" (click)="closeProjectModal()">
     <div class="modal-dialog apple-window" (click)="$event.stopPropagation()">
@@ -443,8 +604,11 @@
           <h3>{{ proj.title }}</h3>
           <p class="modal-date">{{ proj.date }}</p>
         </div>
-        <button class="icon-btn" type="button" (click)="closeProjectModal()" aria-label="Close">✕</button>
+        <button class="icon-btn" type="button" (click)="closeProjectModal()" aria-label="Close project details">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
       </div>
+
       <div class="modal-body">
         <div class="modal-arch-stage">
           <div class="modal-arch-bar">
@@ -453,7 +617,7 @@
               {{ selectedArchNode()?.label ? selectedArchNode()?.label + ': ' + selectedArchNode()?.role : 'Click or drag nodes to inspect how skills connect' }}
             </span>
           </div>
-          <div class="modal-arch-viewport">
+          <div class="modal-arch-viewport" #modalArchViewport>
             <canvas #modalArchCanvas id="modal-arch-canvas" aria-hidden="true"></canvas>
             <div class="arch-labels">
               @for (node of proj.arch.nodes; track node.label; let idx = $index) {
@@ -461,7 +625,10 @@
                   type="button"
                   class="arch-node-pill"
                   [class.is-selected]="selectedArchNode()?.label === node.label"
-                  [style.transform]="archPillPositions()[idx] ? 'translate3d(' + archPillPositions()[idx].x + 'px,' + (archPillPositions()[idx].y - 20) + 'px,0) translate(-50%,-50%)' : ''"
+                  [style.transform]="archPillPositions()[idx] ? 'translate3d(' + archPillPositions()[idx].x + 'px,' + (archPillPositions()[idx].y - 20) + 'px,0) translate(-50%,-50%) scale(' + (0.8 + archPillPositions()[idx].depth * 0.25).toFixed(3) + ')' : ''"
+                  [style.opacity]="archPillPositions()[idx] ? (0.55 + archPillPositions()[idx].depth * 0.45).toFixed(2) : '1'"
+                  [style.zIndex]="archPillPositions()[idx] ? (archPillPositions()[idx].depth * 100).toFixed(0) : '1'"
+                  (mouseenter)="selectedArchNode.set(node)"
                   (click)="selectArchNode(node)"
                 >
                   {{ node.label }}
@@ -478,7 +645,7 @@
               {{ selectedSkillStage()?.title ? selectedSkillStage()?.title + ' — ' + selectedSkillStage()?.role : 'Drag to orbit · Click any skill stage' }}
             </span>
           </div>
-          <div class="modal-skill-3d-viewport">
+          <div class="modal-skill-3d-viewport" #modalSkillViewport>
             <canvas #modalSkillCanvas id="modal-skill-3d-canvas" aria-hidden="true"></canvas>
             <div class="arch-labels">
               @for (step of proj.skillFlow; track step.title; let idx = $index) {
@@ -486,7 +653,10 @@
                   type="button"
                   class="arch-node-pill"
                   [class.is-selected]="selectedSkillStage()?.title === step.title"
-                  [style.transform]="skillPillPositions()[idx] ? 'translate3d(' + skillPillPositions()[idx].x + 'px,' + (skillPillPositions()[idx].y - 20) + 'px,0) translate(-50%,-50%)' : ''"
+                  [style.transform]="skillPillPositions()[idx] ? 'translate3d(' + skillPillPositions()[idx].x + 'px,' + (skillPillPositions()[idx].y - 20) + 'px,0) translate(-50%,-50%) scale(' + (0.84 + skillPillPositions()[idx].depth * 0.2).toFixed(3) + ')' : ''"
+                  [style.opacity]="skillPillPositions()[idx] ? (0.62 + skillPillPositions()[idx].depth * 0.38).toFixed(2) : '1'"
+                  [style.zIndex]="skillPillPositions()[idx] ? (skillPillPositions()[idx].depth * 100).toFixed(0) : '1'"
+                  (mouseenter)="selectedSkillStage.set(step)"
                   (click)="selectSkillStage(step)"
                 >
                   {{ idx + 1 }}. {{ step.title }}
@@ -504,6 +674,17 @@
             <li>{{ bullet }}</li>
           }
         </ul>
+        <h4>Technologies Used</h4>
+        <ul class="tag-list">
+          @for (tag of proj.tags; track tag) {
+            <li>{{ tag }}</li>
+          }
+        </ul>
+        <div class="modal-footer">
+          <a class="btn btn-primary" [href]="proj.githubUrl" target="_blank" rel="noopener noreferrer" (click)="sfx.play('repo')">
+            View on GitHub Repositories &nearr;
+          </a>
+        </div>
       </div>
     </div>
   </div>

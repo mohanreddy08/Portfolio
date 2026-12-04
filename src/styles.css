@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* ==========================================================================
    Mohan Reddy Devireddy — Portfolio Stylesheet
    ========================================================================== */

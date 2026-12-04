@@ -1,3 +1,4 @@
-angular-portfolio/node_modules
-angular-portfolio/dist
+node_modules
+dist
+.angular
 .git
