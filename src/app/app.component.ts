@@ -1,4 +1,4 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import emailjs from '@emailjs/browser';
@@ -132,7 +132,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     Array<{
       id: number;
       mode: ThemeMode;
-      effect: 'lamp' | 'sakura' | 'eclipse';
+      effect: 'lamp' | 'sakura' | 'eclipse' | 'night' | 'glitch' | 'sunrise';
       x: number;
       y: number;
     }>
@@ -256,7 +256,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.pendingTheme = next;
 
     // Dark & Light now share the same cinematic stage family as the other themes (sun/moon eclipse)
-    const effect: 'lamp' | 'sakura' | 'eclipse' = next === 'sakura' ? 'sakura' : 'eclipse';
+    const effect: 'lamp' | 'sakura' | 'eclipse' | 'night' | 'glitch' | 'sunrise' =
+      next === 'sakura' ? 'sakura' : next === 'dark' ? 'night' : next === 'cyber' ? 'glitch' : next === 'light' ? 'sunrise' : 'eclipse';
 
     const target = event?.currentTarget as HTMLElement | null;
     const rect = target?.getBoundingClientRect();
@@ -317,7 +318,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.themeFlipTimer = setTimeout(() => this.themeFlipping.set(false), 540);
     this.lampClearTimer = setTimeout(() => {
       this.themeTransitions.update((list) => list.filter((item) => item.id !== fxId));
-    }, 780);
+    }, 1000);
   }
 
   toggleSfx(event?: MouseEvent): void {
@@ -343,6 +344,134 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.sfx.play(next ? 'fxOn' : 'fxOff');
     this.updateScrollFocus();
     this.showToast(next ? '3D Hologram FX activated' : '3D Hologram FX paused');
+  }
+
+  /** Dock icons tilt in 3D toward the pointer while hovered. */
+  onDockMove(event: PointerEvent): void {
+    if (!this.fxEnabled() || event.pointerType === 'touch') return;
+    const el = event.currentTarget as HTMLElement;
+    const r = el.getBoundingClientRect();
+    const x = (event.clientX - r.left) / Math.max(1, r.width) - 0.5;
+    const y = (event.clientY - r.top) / Math.max(1, r.height) - 0.5;
+    el.style.setProperty('--ry', `${(x * 44).toFixed(1)}deg`);
+    el.style.setProperty('--rx', `${(-y * 44).toFixed(1)}deg`);
+  }
+
+  onDockLeave(event: PointerEvent): void {
+    const el = event.currentTarget as HTMLElement;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  }
+
+  /** macOS-style launch: icon hops, spins, and throws a fan of coloured shards upward. */
+  onDockLaunch(event: Event, index: number): void {
+    const el = event.currentTarget as HTMLElement;
+    el.classList.remove('dock-launch');
+    void el.offsetWidth; // restart the animation on rapid clicks
+    el.classList.add('dock-launch');
+    setTimeout(() => el.classList.remove('dock-launch'), 900);
+    if (!this.fxEnabled() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    const color = getComputedStyle(el).getPropertyValue('--dk').trim() || '#38bdf8';
+    // Every dock button throws its own kind of particle
+    const styles: Record<string, [string, number, number, number, number]> = {
+      hero: ['shards', 12, 200, 340, 72],
+      about: ['orbs', 12, 0, 330, 48],
+      projects: ['pixels', 12, 220, 320, 60],
+      experience: ['coins', 8, 235, 305, 70],
+      skills: ['sparks', 14, 0, 335, 52],
+      credentials: ['confetti', 16, 210, 330, 74],
+      contact: ['planes', 6, 290, 340, 60]
+    };
+    const [style, count, from, to, dist] = styles[el.dataset['section'] ?? 'hero'] ?? styles['hero'];
+    this.spawnShardFan(rect.left + rect.width / 2, rect.top + rect.height / 2, color, count, from, to, dist, style);
+    void index;
+  }
+
+  /** Apple window traffic lights: close shatters, minimize folds, zoom blooms. */
+  windowLight(event: MouseEvent, kind: 'close' | 'min' | 'max'): void {
+    event.stopPropagation();
+    const btn = event.currentTarget as HTMLElement;
+    const win = btn.closest<HTMLElement>('.apple-window');
+    this.sfx.play(kind === 'close' ? 'winClose' : kind === 'min' ? 'winMin' : 'winMax');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (win && !reduced) {
+      const cls = `win-fx-${kind}`;
+      win.classList.remove('win-fx-close', 'win-fx-min', 'win-fx-max');
+      void win.offsetWidth;
+      win.classList.add(cls);
+      setTimeout(() => win.classList.remove(cls), 800);
+    }
+    if (!reduced) {
+      const rect = btn.getBoundingClientRect();
+      const color = kind === 'close' ? '#ff5f57' : kind === 'min' ? '#febc2e' : '#28c840';
+      this.spawnShardFan(rect.left + rect.width / 2, rect.top + rect.height / 2, color, 9, 0, 360, 34);
+    }
+    this.showToast(kind === 'close' ? 'Close · window shatter' : kind === 'min' ? 'Minimize · window fold' : 'Zoom · window bloom');
+    if (kind === 'close' && win?.classList.contains('modal-dialog')) {
+      setTimeout(() => this.closeProjectModal(), 320);
+    }
+  }
+
+  /** Header nav click: cinematic light streak + a themed glyph burst unique to each link. */
+  onNavFx(event: Event, section: string): void {
+    if (!this.fxEnabled() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = event.currentTarget as HTMLElement;
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const fx: Record<string, { color: string; style: string; glyphs?: string[]; count: number; from: number; to: number; dist: number }> = {
+      about: { color: '#c4b5fd', style: 'runes', glyphs: ['✦', '✧', '✦', '·'], count: 9, from: 40, to: 140, dist: 54 },
+      projects: { color: '#22d3ee', style: 'glitch', glyphs: ['▮', '▬', '▮', '▬'], count: 10, from: 0, to: 360, dist: 46 },
+      experience: { color: '#fb923c', style: 'embers', count: 12, from: 60, to: 120, dist: 58 },
+      skills: { color: '#34d399', style: 'binary', glyphs: ['0', '1'], count: 12, from: 50, to: 130, dist: 56 },
+      credentials: { color: '#fbbf24', style: 'stars', glyphs: ['★', '✦'], count: 9, from: 0, to: 360, dist: 52 },
+      contact: { color: '#60a5fa', style: 'mail', glyphs: ['✉', '@', '➤'], count: 7, from: 20, to: 70, dist: 58 }
+    };
+    const f = fx[section];
+    if (!f) return;
+    this.spawnShardFan(x, y, f.color, f.count, f.from, f.to, f.dist, f.style, f.glyphs);
+    const streak = document.createElement('div');
+    streak.className = 'nav-streak';
+    streak.style.top = `${y}px`;
+    streak.style.setProperty('--sx', `${x}px`);
+    streak.style.setProperty('--sc', f.color);
+    document.body.appendChild(streak);
+    setTimeout(() => streak.remove(), 800);
+  }
+
+  private spawnShardFan(
+    x: number,
+    y: number,
+    color: string,
+    count: number,
+    fromDeg: number,
+    toDeg: number,
+    dist: number,
+    style = 'shards',
+    glyphs?: string[]
+  ): void {
+    const root = document.createElement('div');
+    root.className = 'btn-burst';
+    root.dataset['kind'] = 'dock';
+    root.dataset['style'] = style;
+    root.style.left = `${x}px`;
+    root.style.top = `${y}px`;
+    root.style.setProperty('--dk', color);
+    const ring = document.createElement('i');
+    ring.className = 'burst-ring';
+    root.appendChild(ring);
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      if (glyphs) s.textContent = glyphs[i % glyphs.length];
+      const a = fromDeg + ((toDeg - fromDeg) / Math.max(1, count - 1)) * i;
+      s.style.setProperty('--a', `${a}deg`);
+      s.style.setProperty('--d', `${dist + (i % 2) * 18}px`);
+      s.style.animationDelay = `${(i % 4) * 22}ms`;
+      root.appendChild(s);
+    }
+    document.body.appendChild(root);
+    setTimeout(() => root.remove(), 1000);
   }
 
   /** BGM: floating music notes. 3D FX: rotating crystal shards (burst out when on, collapse in when off). */

@@ -1,7 +1,7 @@
-﻿import { Injectable, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { SoundPreset } from '../models/portfolio.model';
 
-import { SilkNote, buildSignatures, nodeNotes } from './anime-sounds';
+import { DOCK_HOVER, LAYERED, NAV_HOVER, LayerSpec, SilkNote, buildSignatures, nodeNotes } from './anime-sounds';
 
 type MoodTheme = 'dark' | 'light' | 'sakura' | 'cyber' | 'emerald';
 
@@ -94,11 +94,9 @@ export class SoundService {
   private ambientNextTime = 0;
   private ambientStep = 0;
   private ambientChord = 0;
-  private lastHoverEl: Element | null = null;
   /** AudioContext time until which a button phrase is sounding (hover glints stay silent meanwhile). */
   private busyUntil = 0;
   private readonly signatures = buildSignatures();
-  private readonly hoverScale = [0, 2, 4, 7, 9, 12, 14, 16];
 
   readonly enabled = signal<boolean>(localStorage.getItem(this.storageKey) !== 'false');
 
@@ -291,21 +289,6 @@ export class SoundService {
         document.addEventListener(evt, unlock, { capture: true, passive: true });
       });
 
-      // Soft pentatonic glints when hovering interactive elements
-      document.addEventListener(
-        'pointerover',
-        (e: PointerEvent) => {
-          if (e.pointerType === 'touch') return;
-          const el = (e.target as Element | null)?.closest?.(
-            'button, a[href], .project-card, .skill-card, .cred-card, .dock-item, .filter-btn'
-          );
-          if (!el || el === this.lastHoverEl) return;
-          this.lastHoverEl = el;
-          this.playHoverGlint(el);
-        },
-        { passive: true }
-      );
-
       // Save CPU/battery: pause the ambient bed in background tabs
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) this.stopAmbient(0.2);
@@ -335,30 +318,6 @@ export class SoundService {
     this.ambientChord = 0;
     this.ambientStep = 0;
     if (this.ctx) this.ambientNextTime = Math.max(this.ambientNextTime, this.ctx.currentTime + 0.35);
-  }
-
-  private playHoverGlint(el: Element): void {
-    if (!this.enabled() || !this.ctx || this.ctx.state !== 'running') return;
-    if (this.ctx.currentTime < this.busyUntil) return; // never layer over a button phrase
-    const now = performance.now();
-    if (now - this.lastHoverAt < 70) return;
-    this.lastHoverAt = now;
-    const chord = MOODS[this.mood].chords[this.ambientChord % MOODS[this.mood].chords.length];
-    const idx = Math.floor(Math.random() * this.hoverScale.length);
-    // Stay in key: root of the current chord's top tone + pentatonic offset
-    const base = chord.tones[0] + this.hoverScale[idx];
-    const audio = this.ctx;
-    const bus = audio.createGain();
-    bus.gain.setValueAtTime(1, audio.currentTime);
-    bus.connect(this.dryGain ?? audio.destination);
-    if (this.wetInput) bus.connect(this.wetInput);
-    this.scheduleSilkNote(audio, bus, {
-      freq: midi(base + 12),
-      duration: 0.3,
-      gain: el.matches('.dock-item') ? 0.03 : 0.036,
-      voice: idx % 2 === 0 ? 'musicBox' : 'harp',
-      pan: (Math.random() - 0.5) * 0.5
-    });
   }
 
   private startAmbient(): void {
@@ -451,23 +410,38 @@ export class SoundService {
     if (now - this.lastHoverAt < 95) return;
     this.lastHoverAt = now;
 
-    const track = this.dockTracks[Math.abs(index) % this.dockTracks.length];
-    const lead = track[Math.min(3, track.length - 1)];
+    // Each dock icon has its own instrument on hover
+    const spec = DOCK_HOVER[Math.abs(index) % DOCK_HOVER.length];
     const audio = this.ctx;
     const bus = audio.createGain();
     bus.gain.setValueAtTime(1, audio.currentTime);
     bus.connect(this.dryGain ?? this.masterGain ?? audio.destination);
     if (this.wetInput) bus.connect(this.wetInput);
     this.scheduleSilkNote(audio, bus, {
-      freq: lead.freq,
-      duration: 0.24,
-      gain: 0.048,
+      freq: midi(spec.midi),
+      duration: spec.voice === 'gong' || spec.voice === 'bell' ? 0.5 : 0.28,
+      gain: spec.voice === 'chip' || spec.voice === 'stab' || spec.voice === 'choir' ? 0.035 : 0.07,
       delay: 0,
-      voice: 'musicBox',
+      voice: spec.voice,
       pan: ((Math.abs(index) % 7) / 6 - 0.5) * 0.45
     });
   }
 
+  /** Header nav hover: a different instrument per link. */
+  playNavHover(index: number): void {
+    if (!this.enabled() || !this.ctx || this.ctx.state !== 'running') return;
+    if (this.ctx.currentTime < this.busyUntil) return;
+    const now = performance.now();
+    if (now - this.lastHoverAt < 95) return;
+    this.lastHoverAt = now;
+    const spec = NAV_HOVER[Math.abs(index) % NAV_HOVER.length];
+    const audio = this.ctx;
+    const bus = audio.createGain();
+    bus.gain.setValueAtTime(1, audio.currentTime);
+    bus.connect(this.dryGain ?? this.masterGain ?? audio.destination);
+    if (this.wetInput) bus.connect(this.wetInput);
+    this.scheduleSilkNote(audio, bus, { freq: midi(spec.midi), duration: spec.dur, gain: spec.gain, voice: spec.voice, pan: (index - 2.5) * 0.12 });
+  }
   playOrbitHover(index: number): void {
     if (!this.enabled() || !this.ctx || this.ctx.state !== 'running') return;
     if (this.ctx.currentTime < this.busyUntil) return;
@@ -501,7 +475,7 @@ export class SoundService {
       return;
     }
     if (preset === 'dock') {
-      this.playPhrase(this.dockTracks[Math.abs(arg) % this.dockTracks.length], true);
+      this.playPhrase(this.signatures[`dock${Math.abs(arg) % 7}`] ?? this.dockTracks[0], true);
       return;
     }
     const sig = this.signatures[preset];
@@ -698,6 +672,88 @@ export class SoundService {
     trigger();
   }
 
+  private noiseBuffer: AudioBuffer | null = null;
+
+  private outTo(audio: AudioContext, node: AudioNode, targetBus: GainNode, pan: number | undefined, at: number): void {
+    if (typeof audio.createStereoPanner === 'function' && pan !== undefined) {
+      const panner = audio.createStereoPanner();
+      panner.pan.setValueAtTime(Math.max(-0.85, Math.min(0.85, pan)), at);
+      node.connect(panner);
+      panner.connect(targetBus);
+    } else {
+      node.connect(targetBus);
+    }
+  }
+
+  /** Sword-slash / whoosh: band-passed noise sweeping upward. */
+  private scheduleSlash(audio: AudioContext, targetBus: GainNode, at: number, duration: number, gain: number, pan?: number): void {
+    if (!this.noiseBuffer) {
+      const len = Math.floor(audio.sampleRate * 0.5);
+      const buf = audio.createBuffer(1, len, audio.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.noiseBuffer = buf;
+    }
+    const src = audio.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const band = audio.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.setValueAtTime(1.1, at);
+    band.frequency.setValueAtTime(900, at);
+    band.frequency.exponentialRampToValueAtTime(7500, at + Math.max(0.08, duration * 0.8));
+    const env = audio.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.linearRampToValueAtTime(gain, at + 0.012);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    src.connect(band);
+    band.connect(env);
+    this.outTo(audio, env, targetBus, pan, at);
+    src.start(at);
+    src.stop(at + duration + 0.03);
+  }
+
+  /** Additive instruments (bell, gong, koto, chip, boom, choir, stab). */
+  private scheduleLayered(
+    audio: AudioContext,
+    targetBus: GainNode,
+    at: number,
+    duration: number,
+    gain: number,
+    freq: number,
+    layer: LayerSpec,
+    pan?: number
+  ): void {
+    const env = audio.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.linearRampToValueAtTime(gain, at + layer.attack);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    const filter = audio.createBiquadFilter();
+    filter.type = layer.filter[0];
+    filter.Q.setValueAtTime(layer.filter[3], at);
+    filter.frequency.setValueAtTime(layer.filter[1], at);
+    if (layer.filter[2]) filter.frequency.exponentialRampToValueAtTime(layer.filter[2], at + Math.min(duration, 0.3));
+    filter.connect(env);
+    this.outTo(audio, env, targetBus, pan, at);
+    for (const [mult, partGain, type, detune] of layer.parts) {
+      const osc = audio.createOscillator();
+      const g = audio.createGain();
+      osc.type = type;
+      const f = freq * mult;
+      if (layer.slideFrom) {
+        osc.frequency.setValueAtTime(f * layer.slideFrom, at);
+        osc.frequency.exponentialRampToValueAtTime(f, at + (layer.slide ?? 0.03));
+      } else {
+        osc.frequency.setValueAtTime(f, at);
+      }
+      osc.detune.setValueAtTime(detune, at);
+      g.gain.setValueAtTime(partGain, at);
+      osc.connect(g);
+      g.connect(filter);
+      osc.start(at);
+      osc.stop(at + duration + 0.03);
+    }
+  }
+
   private scheduleSilkNote(audio: AudioContext, targetBus: GainNode, note: SilkNote): void {
     const voice = note.voice ?? 'rhodes';
     const duration = note.duration ?? 0.44;
@@ -705,6 +761,16 @@ export class SoundService {
     const gain = note.gain ?? 0.11;
     const freq = Math.max(40, note.freq);
     const startAt = note.at ?? audio.currentTime + delay;
+
+    if (voice === 'slash') {
+      this.scheduleSlash(audio, targetBus, startAt, duration, gain, note.pan);
+      return;
+    }
+    const layer = LAYERED[voice];
+    if (layer) {
+      this.scheduleLayered(audio, targetBus, startAt, duration, gain, freq, layer, note.pan);
+      return;
+    }
 
     const noteBus = audio.createGain();
     const attack =

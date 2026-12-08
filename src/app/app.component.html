@@ -22,11 +22,13 @@
     </a>
 
     <nav class="primary-nav" aria-label="Primary Navigation">
-      @for (item of dockItems.slice(1); track item.id) {
+      @for (item of dockItems.slice(1); track item.id; let ni = $index) {
         <a
           [href]="item.href"
+          [attr.data-section]="item.id"
           [class.active]="focusedSection() === item.id"
-          (click)="$event.preventDefault(); scrollToSection(item.href)"
+          (mouseenter)="sfx.playNavHover(ni)"
+          (click)="$event.preventDefault(); onNavFx($event, item.id); scrollToSection(item.href)"
         >
           {{ item.label }}
         </a>
@@ -171,8 +173,12 @@
       </div>
 
       <aside class="hero-card apple-window reveal in-view" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
-        <div class="apple-window-bar" aria-hidden="true">
-          <div class="apple-lights"><span></span><span></span><span></span></div>
+        <div class="apple-window-bar">
+          <div class="apple-lights">
+            <button type="button" class="apple-light is-close" aria-label="Close window" (click)="windowLight($event, 'close')"></button>
+            <button type="button" class="apple-light is-min" aria-label="Minimize window" (click)="windowLight($event, 'min')"></button>
+            <button type="button" class="apple-light is-max" aria-label="Zoom window" (click)="windowLight($event, 'max')"></button>
+          </div>
           <span class="apple-window-title">profile.app &mdash; Mohan Reddy D.</span>
         </div>
         <div class="profile-head">
@@ -382,8 +388,12 @@
       </div>
 
       <div class="orbit-stage-card apple-window reveal in-view" aria-label="Interactive 3D Tech Stack Orbit">
-        <div class="apple-window-bar" aria-hidden="true">
-          <div class="apple-lights"><span></span><span></span><span></span></div>
+        <div class="apple-window-bar">
+          <div class="apple-lights">
+            <button type="button" class="apple-light is-close" aria-label="Close window" (click)="windowLight($event, 'close')"></button>
+            <button type="button" class="apple-light is-min" aria-label="Minimize window" (click)="windowLight($event, 'min')"></button>
+            <button type="button" class="apple-light is-max" aria-label="Zoom window" (click)="windowLight($event, 'max')"></button>
+          </div>
           <span class="apple-window-title">constellation.3d &mdash; Stack Inspector</span>
         </div>
         <div class="orbit-stage-head">
@@ -519,8 +529,12 @@
   <section class="section" id="contact" [class.section-focused]="focusedSection() === 'contact'">
     <div class="container">
       <div class="contact-shell apple-window reveal in-view">
-        <div class="apple-window-bar contact-window-bar" aria-hidden="true">
-          <div class="apple-lights"><span></span><span></span><span></span></div>
+        <div class="apple-window-bar contact-window-bar">
+          <div class="apple-lights">
+            <button type="button" class="apple-light is-close" aria-label="Close window" (click)="windowLight($event, 'close')"></button>
+            <button type="button" class="apple-light is-min" aria-label="Minimize window" (click)="windowLight($event, 'min')"></button>
+            <button type="button" class="apple-light is-max" aria-label="Zoom window" (click)="windowLight($event, 'max')"></button>
+          </div>
           <span class="apple-window-title">Mail.app &mdash; Automated Inquiry</span>
         </div>
         <div class="contact-info">
@@ -615,7 +629,9 @@
       [href]="item.href"
       [attr.aria-label]="item.label"
       (mouseenter)="sfx.playDockHover(i)"
-      (click)="$event.preventDefault(); scrollToSection(item.href, i)"
+      (pointermove)="onDockMove($event)"
+      (pointerleave)="onDockLeave($event)"
+      (click)="$event.preventDefault(); onDockLaunch($event, i); scrollToSection(item.href, i)"
     >
       @switch (item.id) {
         @case ('hero') {
@@ -649,8 +665,12 @@
 @if (selectedProject(); as proj) {
   <div class="modal-backdrop" role="dialog" aria-modal="true" (click)="closeProjectModal()">
     <div class="modal-dialog apple-window" (click)="$event.stopPropagation()">
-      <div class="apple-window-bar modal-window-bar" aria-hidden="true">
-        <div class="apple-lights"><span></span><span></span><span></span></div>
+      <div class="apple-window-bar modal-window-bar">
+        <div class="apple-lights">
+            <button type="button" class="apple-light is-close" aria-label="Close window" (click)="windowLight($event, 'close')"></button>
+            <button type="button" class="apple-light is-min" aria-label="Minimize window" (click)="windowLight($event, 'min')"></button>
+            <button type="button" class="apple-light is-max" aria-label="Zoom window" (click)="windowLight($event, 'max')"></button>
+          </div>
         <span class="apple-window-title">Project Inspector &mdash; 3D Blueprint</span>
       </div>
       <div class="modal-header">
@@ -792,6 +812,31 @@
         <span></span><span></span><span></span><span></span>
         <span></span><span></span><span></span><span></span>
       </div>
+    </div>
+  } @else if (fx.effect === 'night') {
+    <div class="night-stage" aria-hidden="true">
+      <div class="night-veil"></div>
+      <div class="night-bar night-bar-top"></div>
+      <div class="night-bar night-bar-bottom"></div>
+      <div class="night-stars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <span class="night-moon"></span>
+      <span class="night-shooting"></span>
+    </div>
+  } @else if (fx.effect === 'glitch') {
+    <div class="glitch-stage" aria-hidden="true">
+      <div class="glitch-grid"></div>
+      <div class="glitch-rgb glitch-rgb-a"></div>
+      <div class="glitch-rgb glitch-rgb-b"></div>
+      <div class="glitch-slices"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="glitch-scan"></div>
+      <div class="glitch-label">// CYBER MODE ONLINE</div>
+    </div>
+  } @else if (fx.effect === 'sunrise') {
+    <div class="sun-stage" aria-hidden="true">
+      <div class="sun-veil"></div>
+      <div class="sun-rays"></div>
+      <span class="sun-disc"></span>
+      <span class="sun-flare"></span>
     </div>
   } @else {
     <div

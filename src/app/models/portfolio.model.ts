@@ -34,7 +34,8 @@ export type SoundPreset =
   | 'filterAll' | 'filterAi' | 'filterFullstack' | 'filterFrontend'
   | 'tabCerts' | 'tabHackathons' | 'tabAchievements'
   | 'navHome' | 'navAbout' | 'navProjects' | 'navExperience' | 'navSkills' | 'navCreds' | 'navContact'
-  | 'bgmOn' | 'bgmOff';
+  | 'bgmOn' | 'bgmOff'
+  | 'winClose' | 'winMin' | 'winMax';
 
 export interface SkillFlowStep {
   title: string;
