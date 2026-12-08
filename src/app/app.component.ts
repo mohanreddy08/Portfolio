@@ -67,13 +67,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   readonly hackathons = HACKATHONS_DATA;
   readonly achievements = ACHIEVEMENTS_DATA;
 
-  readonly stackSnippet = `{
-  "primary": ["Java", "Spring Boot", "SQL"],
-  "frontend": ["Angular", "TypeScript", "TailwindCSS"],
-  "research": "LARYNX-AI (EfficientNet-B3 + ConvNeXt)",
-  "cloud": ["AWS CCP", "Salesforce Apex/LWC"]
-}`;
-
   readonly filteredProjects = computed(() => {
     const filter = this.activeFilter();
     return filter === 'all' ? this.allProjects : this.allProjects.filter((p) => p.category === filter);
@@ -198,7 +191,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   toggleSfx(): void {
     const next = this.sfx.toggle();
-    this.showToast(next ? 'Sound effects enabled' : 'Sound effects muted');
+    this.showToast(next ? 'Anime BGM button sounds enabled' : 'Anime BGM button sounds muted');
   }
 
   toggleFx(): void {

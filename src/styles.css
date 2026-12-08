@@ -753,50 +753,6 @@ button {
   margin-top: 2px;
 }
 
-.terminal-snippet {
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: #070b12;
-  color: #cbd5e1;
-  overflow: hidden;
-}
-
-.terminal-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 14px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.terminal-bar span {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: rgba(148, 163, 184, 0.45);
-}
-
-.terminal-bar span:first-child { background: #ef4444; }
-.terminal-bar span:nth-child(2) { background: #f59e0b; }
-.terminal-bar span:nth-child(3) { background: #10b981; }
-
-.terminal-bar small {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: #94a3b8;
-}
-
-.terminal-snippet pre {
-  margin: 0;
-  padding: 14px;
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.55;
-}
-
 /* Section Headers */
 .section-head {
   margin-bottom: 32px;
@@ -1387,8 +1343,7 @@ body.fx-disabled .status-pill {
 }
 
 .project-card h3,
-.hero-card .profile-head,
-.hero-card .terminal-snippet {
+.hero-card .profile-head {
   transform: translateZ(14px);
 }
 

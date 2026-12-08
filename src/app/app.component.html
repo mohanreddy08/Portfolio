@@ -34,9 +34,9 @@
     </nav>
 
     <div class="header-actions">
-      <button class="fx-toggle-btn" id="sfx-toggle" type="button" [attr.aria-pressed]="sfx.enabled()" (click)="toggleSfx()" title="Toggle UI sound effects">
+      <button class="fx-toggle-btn" id="sfx-toggle" type="button" [attr.aria-pressed]="sfx.enabled()" (click)="toggleSfx()" title="Toggle anime BGM button sounds">
         <span class="fx-dot sfx-dot" aria-hidden="true"></span>
-        <span>SFX</span>
+        <span>BGM</span>
       </button>
       <button class="fx-toggle-btn" id="fx-toggle" type="button" [attr.aria-pressed]="fxEnabled()" (click)="toggleFx()" title="Toggle 3D WebGL effects">
         <span class="fx-dot" aria-hidden="true"></span>
@@ -138,10 +138,6 @@
           <div class="metric-item"><span class="metric-value">2nd</span><span class="metric-label">IEEE GENESIS 2026</span></div>
           <div class="metric-item"><span class="metric-value">AWS</span><span class="metric-label">Cloud Practitioner</span></div>
           <div class="metric-item"><span class="metric-value">5+</span><span class="metric-label">Full-Stack &amp; AI Builds</span></div>
-        </div>
-        <div class="terminal-snippet" aria-label="Core Focus">
-          <div class="terminal-bar"><span></span><span></span><span></span><small>stack.json</small></div>
-          <pre><code>{{ stackSnippet }}</code></pre>
         </div>
       </aside>
     </div>

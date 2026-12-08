@@ -147,7 +147,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
     cardTags: ['Internship Project', 'Full-Stack Web', 'Event Workflows', 'Club Management'],
     tags: ['Internship Project', 'Full-Stack Web', 'Event Workflows', 'Club Management'],
     actionLabel: 'View project overview',
-    githubUrl: 'https://github.com/mohanreddy08?tab=repositories',
+    githubUrl: 'https://github.com/mohanreddy08/Internship-Project',
     arch: {
       colorA: 0x2dd4bf,
       colorB: 0x38bdf8,
