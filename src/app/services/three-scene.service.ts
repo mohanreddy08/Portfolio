@@ -26,18 +26,48 @@ export class ThreeSceneService {
   private orbitThemeUpdater: (() => void) | null = null;
   private bgResumeFn: (() => void) | null = null;
   private orbitResumeFn: (() => void) | null = null;
+  private bgPulseFn: ((kind: 'theme' | 'fxOn' | 'fxOff') => void) | null = null;
 
   private getPalette() {
-    return this.theme === 'light'
-      ? {
+    switch (this.theme) {
+      case 'light':
+        return {
           primary: 0x0284c7,
           secondary: 0x0d9488,
           accent: 0xd97706,
           ribbon: 0x6366f1,
           lineOpacity: 0.18,
           wireOpacity: 0.26
-        }
-      : {
+        };
+      case 'sakura':
+        return {
+          primary: 0xf472b6,
+          secondary: 0xfbbf24,
+          accent: 0xfb7185,
+          ribbon: 0xc084fc,
+          lineOpacity: 0.24,
+          wireOpacity: 0.34
+        };
+      case 'cyber':
+        return {
+          primary: 0xa855f7,
+          secondary: 0x22d3ee,
+          accent: 0xec4899,
+          ribbon: 0x6366f1,
+          lineOpacity: 0.26,
+          wireOpacity: 0.36
+        };
+      case 'emerald':
+        return {
+          primary: 0x34d399,
+          secondary: 0x2dd4bf,
+          accent: 0xfbbf24,
+          ribbon: 0x10b981,
+          lineOpacity: 0.24,
+          wireOpacity: 0.34
+        };
+      default:
+        return {
           primary: 0x38bdf8,
           secondary: 0x2dd4bf,
           accent: 0xf59e0b,
@@ -45,6 +75,7 @@ export class ThreeSceneService {
           lineOpacity: 0.24,
           wireOpacity: 0.34
         };
+    }
   }
 
   initBackground(canvas: HTMLCanvasElement, initialTheme: ThemeMode): void {
@@ -167,6 +198,7 @@ export class ThreeSceneService {
     let scrollImpulse = 0;
     let cumulativeSpin = 0;
     let smoothScrollRatio = 0;
+    let visualPulse = 0;
     const clock = new THREE.Clock();
 
     const updatePlacement = (): void => {
@@ -219,7 +251,9 @@ export class ThreeSceneService {
 
       smoothScrollRatio += (scrollRatio - smoothScrollRatio) * 0.08;
       scrollImpulse *= 0.92;
-      cumulativeSpin += scrollImpulse * 0.18;
+      visualPulse *= 0.92;
+      if (visualPulse < 0.002) visualPulse = 0;
+      cumulativeSpin += scrollImpulse * 0.18 + visualPulse * 0.055;
       pointerX += (targetX - pointerX) * 0.04;
       pointerY += (targetY - pointerY) * 0.04;
 
@@ -227,7 +261,12 @@ export class ThreeSceneService {
       const baseX = wide ? 2.55 : 0.4;
       const baseY = wide ? 0.15 : 0.85;
       const baseScale = wide ? 1 : 0.78;
-      const pulse = 1 + Math.min(0.36, Math.abs(scrollImpulse) * 0.48);
+      const pulse = 1 + Math.min(0.48, Math.abs(scrollImpulse) * 0.48 + visualPulse * 0.24);
+
+      const themePalette = this.getPalette();
+      outerMat.opacity = Math.min(0.85, themePalette.wireOpacity + visualPulse * 0.28);
+      ringMat1.opacity = Math.min(0.78, 0.28 + visualPulse * 0.34);
+      ringMat2.opacity = Math.min(0.68, 0.22 + visualPulse * 0.28);
 
       coreGroup.scale.setScalar(baseScale * pulse);
       coreGroup.position.x = baseX - Math.sin(smoothScrollRatio * Math.PI) * (wide ? 1.15 : 0.45);
@@ -304,6 +343,14 @@ export class ThreeSceneService {
     this.bgResumeFn = () => {
       if (this.fxEnabled && this.bgRafId === null) {
         this.bgRafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    this.bgPulseFn = (kind) => {
+      visualPulse = kind === 'fxOn' ? 1.65 : kind === 'theme' ? 1.25 : 0.75;
+      scrollImpulse = kind === 'fxOff' ? -0.45 : 0.65;
+      if (!this.fxEnabled && kind === 'theme') {
+        this.bgRenderer?.render(scene, camera);
       }
     };
 
@@ -784,7 +831,14 @@ export class ThreeSceneService {
     if (enabled) {
       this.bgResumeFn?.();
       this.orbitResumeFn?.();
+      this.bgPulseFn?.('fxOn');
+    } else {
+      this.bgPulseFn?.('fxOff');
     }
+  }
+
+  triggerVisualPulse(kind: 'theme' | 'fxOn' | 'fxOff'): void {
+    this.bgPulseFn?.(kind);
   }
 
   destroy(): void {

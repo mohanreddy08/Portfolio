@@ -1,4 +1,4 @@
-export type ThemeMode = 'dark' | 'light';
+export type ThemeMode = 'dark' | 'light' | 'sakura' | 'cyber' | 'emerald';
 export type ProjectCategory = 'all' | 'ai' | 'fullstack' | 'frontend';
 export type CredentialTab = 'certifications' | 'hackathons' | 'achievements';
 
@@ -16,8 +16,13 @@ export type SoundPreset =
   | 'copy'
   | 'toggleOn'
   | 'toggleOff'
+  | 'fxOn'
+  | 'fxOff'
   | 'themeLight'
   | 'themeDark'
+  | 'themeSakura'
+  | 'themeCyber'
+  | 'themeEmerald'
   | 'node'
   | 'success'
   | 'dock';

@@ -12,7 +12,7 @@
   [style.left.px]="cursorX()"
   [style.top.px]="cursorY()"
 ></div>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content" (click)="sfx.play('nav')">Skip to main content</a>
 
 <header class="site-header">
   <div class="container header-inner">
@@ -34,22 +34,74 @@
     </nav>
 
     <div class="header-actions">
-      <button class="fx-toggle-btn" id="sfx-toggle" type="button" [attr.aria-pressed]="sfx.enabled()" (click)="toggleSfx()" title="Toggle anime BGM button sounds">
-        <span class="fx-dot sfx-dot" aria-hidden="true"></span>
+      <button
+        class="fx-toggle-btn"
+        id="sfx-toggle"
+        type="button"
+        [attr.aria-pressed]="sfx.enabled()"
+        [class.bgm-burst-on]="bgmBurst() === 'on'"
+        [class.bgm-burst-off]="bgmBurst() === 'off'"
+        (click)="toggleSfx($event)"
+        title="Toggle anime BGM button sounds"
+      >
+        <span class="bgm-eq" [class.is-active]="sfx.enabled()" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
         <span>BGM</span>
       </button>
-      <button class="fx-toggle-btn" id="fx-toggle" type="button" [attr.aria-pressed]="fxEnabled()" (click)="toggleFx()" title="Toggle 3D WebGL effects">
+      <button
+        class="fx-toggle-btn"
+        id="fx-toggle"
+        type="button"
+        [attr.aria-pressed]="fxEnabled()"
+        [class.fx-burst-on]="fxBurst() === 'on'"
+        [class.fx-burst-off]="fxBurst() === 'off'"
+        (click)="toggleFx($event)"
+        title="Toggle 3D WebGL effects"
+      >
         <span class="fx-dot" aria-hidden="true"></span>
         <span>3D FX</span>
       </button>
-      <button class="icon-btn" id="theme-toggle" type="button" (click)="toggleTheme()" aria-label="Toggle light and dark theme" title="Toggle theme">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-        </svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
+      <button
+        class="icon-btn theme-toggle-btn"
+        id="theme-toggle"
+        type="button"
+        [class.is-flipping]="themeFlipping()"
+        (click)="toggleTheme($event)"
+        aria-label="Switch theme (Dark, Light, Sakura, Cyber, Jade)"
+        title="Switch theme (Dark · Light · Sakura · Cyber · Jade)"
+      >
+        @switch (theme()) {
+          @case ('light') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          }
+          @case ('sakura') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3c2 2.5 2 5 0 7-2-2-2-4.5 0-7Zm0 18c-2-2.5-2-5 0-7 2 2 2 4.5 0 7Zm9-9c-2.5 2-5 2-7 0 2-2 4.5-2 7 0ZM3 12c2.5-2 5-2 7 0-2 2-4.5 2-7 0Z"></path>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+            </svg>
+          }
+          @case ('cyber') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M13 2 4 14h7l-1 8 10-12h-7l0-8z"></path>
+            </svg>
+          }
+          @case ('emerald') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3 4 12l8 9 8-9-8-9z"></path>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+          }
+          @default {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          }
+        }
+        <span class="theme-chip-label">{{ themeLabel() }}</span>
       </button>
       <button
         class="icon-btn mobile-menu-btn"
@@ -352,8 +404,8 @@
                 [style.transform]="orbitPositions()[idx] ? 'translate3d(' + orbitPositions()[idx].x + 'px,' + orbitPositions()[idx].y + 'px,0) translate(-50%,-50%) scale(' + (0.78 + orbitPositions()[idx].depth * 0.34).toFixed(3) + ')' : ''"
                 [style.opacity]="orbitPositions()[idx] ? (0.42 + orbitPositions()[idx].depth * 0.58).toFixed(2) : '1'"
                 [style.zIndex]="orbitPositions()[idx] ? (orbitPositions()[idx].depth * 100).toFixed(0) : '1'"
-                (mouseenter)="inspectOrbitNode(item, false)"
-                (click)="inspectOrbitNode(item, true)"
+                (mouseenter)="inspectOrbitNode(item, false, idx)"
+                (click)="inspectOrbitNode(item, true, idx)"
               >
                 {{ item.label }}
               </button>
@@ -480,11 +532,11 @@
           </p>
           <div class="contact-items">
             <div class="contact-row">
-              <div><span class="mono-label">Email</span><a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a></div>
+              <div><span class="mono-label">Email</span><a [href]="'mailto:' + contactEmail" (click)="sfx.play('social')">{{ contactEmail }}</a></div>
               <button class="copy-btn" type="button" (click)="copyText(contactEmail)">Copy</button>
             </div>
             <div class="contact-row">
-              <div><span class="mono-label">Phone</span><a href="tel:+919912172482">{{ contactPhone }}</a></div>
+              <div><span class="mono-label">Phone</span><a href="tel:+919912172482" (click)="sfx.play('social')">{{ contactPhone }}</a></div>
               <button class="copy-btn" type="button" (click)="copyText(contactPhone)">Copy</button>
             </div>
             <div class="contact-row">
@@ -507,7 +559,13 @@
               <label for="ng-message">Message</label>
               <textarea id="ng-message" name="message" rows="4" [(ngModel)]="senderMessage" required placeholder="Hi Mohan, we'd love to chat about a full-stack role..."></textarea>
             </div>
-            <button class="btn btn-primary btn-full" id="compose-submit-btn" type="submit" [disabled]="sendingEmail()">
+            <button
+              class="btn btn-primary btn-full"
+              id="compose-submit-btn"
+              type="submit"
+              [disabled]="sendingEmail()"
+              (click)="sfx.play('ctaPrimary')"
+            >
               {{ sendingEmail() ? 'Sending...' : 'Send Message' }}
             </button>
           </form>
@@ -556,6 +614,7 @@
       [class.active]="focusedSection() === item.id"
       [href]="item.href"
       [attr.aria-label]="item.label"
+      (mouseenter)="sfx.playDockHover(i)"
       (click)="$event.preventDefault(); scrollToSection(item.href, i)"
     >
       @switch (item.id) {
@@ -683,6 +742,88 @@
         </div>
       </div>
     </div>
+  </div>
+}
+
+@for (fx of themeTransitions(); track fx.id) {
+  <div
+    class="tx-reveal"
+    [attr.data-mode]="fx.mode"
+    [style.--tx-x.px]="fx.x"
+    [style.--tx-y.px]="fx.y"
+    aria-hidden="true"
+  >
+    <span class="tx-disc"></span>
+    <span class="tx-edge"></span>
+    <span class="tx-p"></span><span class="tx-p"></span><span class="tx-p"></span><span class="tx-p"></span>
+    <span class="tx-p"></span><span class="tx-p"></span><span class="tx-p"></span><span class="tx-p"></span>
+    <span class="tx-p"></span><span class="tx-p"></span><span class="tx-p"></span><span class="tx-p"></span>
+  </div>
+  @if (fx.effect === 'lamp') {
+    <div
+      class="lamp-stage"
+      [attr.data-mode]="fx.mode"
+      [style.--lamp-x.px]="fx.x"
+      [style.--lamp-y.px]="fx.y"
+      aria-hidden="true"
+    >
+      <div class="lamp-veil"></div>
+      <div class="lamp-beam-cone"></div>
+      <div class="lamp-rig">
+        <div class="lamp-wire"></div>
+        <div class="lamp-bulb">
+          <span class="lamp-filament"></span>
+        </div>
+        <div class="lamp-pull-cord">
+          <span class="lamp-pull-bead"></span>
+        </div>
+      </div>
+      <span class="lamp-spark"></span>
+      <span class="lamp-afterglow"></span>
+      <div class="lamp-motes">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  } @else if (fx.effect === 'sakura') {
+    <div class="sakura-stage" aria-hidden="true">
+      <div class="sakura-veil"></div>
+      <div class="sakura-halo"></div>
+      <div class="sakura-petals">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  } @else {
+    <div
+      class="eclipse-stage"
+      [attr.data-mode]="fx.mode"
+      aria-hidden="true"
+    >
+      <div class="eclipse-veil"></div>
+      <div class="eclipse-core">
+        <span class="eclipse-corona"></span>
+        <span class="eclipse-sun"></span>
+        <span class="eclipse-moon"></span>
+        <span class="eclipse-diamond"></span>
+        <div class="eclipse-rays">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  }
+}
+
+@for (wave of fxWaves(); track wave.id) {
+  <div
+    class="fx-wave-overlay"
+    [attr.data-kind]="wave.kind"
+    [style.--wave-x.px]="wave.x"
+    [style.--wave-y.px]="wave.y"
+    aria-hidden="true"
+  >
+    <span class="fx-wave-glow"></span>
+    <span class="fx-wave-ring"></span>
+    <span class="fx-wave-ring-outer"></span>
   </div>
 }
 

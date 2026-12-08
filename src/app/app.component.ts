@@ -95,6 +95,51 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   });
 
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  private fxWaveId = 0;
+  private lampWaveId = 0;
+  private pendingTheme: ThemeMode | null = null;
+  private readonly themeCycle: ThemeMode[] = ['dark', 'light', 'sakura', 'cyber', 'emerald'];
+  private themeFlipTimer: ReturnType<typeof setTimeout> | null = null;
+  private themeApplyTimer: ReturnType<typeof setTimeout> | null = null;
+  private lampClearTimer: ReturnType<typeof setTimeout> | null = null;
+  private bgmBurstTimer: ReturnType<typeof setTimeout> | null = null;
+  private fxBurstTimer: ReturnType<typeof setTimeout> | null = null;
+
+  readonly themeLabel = computed(() => {
+    switch (this.theme()) {
+      case 'light':
+        return 'Light';
+      case 'sakura':
+        return 'Sakura';
+      case 'cyber':
+        return 'Cyber';
+      case 'emerald':
+        return 'Jade';
+      default:
+        return 'Dark';
+    }
+  });
+
+  readonly fxWaves = signal<
+    Array<{
+      id: number;
+      kind: 'theme-light' | 'theme-dark' | 'theme-sakura' | 'theme-cyber' | 'theme-emerald' | 'bgm-on' | 'bgm-off' | 'fx-on' | 'fx-off';
+      x: number;
+      y: number;
+    }>
+  >([]);
+  readonly themeTransitions = signal<
+    Array<{
+      id: number;
+      mode: ThemeMode;
+      effect: 'lamp' | 'sakura' | 'eclipse';
+      x: number;
+      y: number;
+    }>
+  >([]);
+  readonly themeFlipping = signal<boolean>(false);
+  readonly bgmBurst = signal<'on' | 'off' | null>(null);
+  readonly fxBurst = signal<'on' | 'off' | null>(null);
 
   private readonly emailJsConfig = {
     publicKey: 'r043KgFijo27Azwvp',
@@ -105,10 +150,11 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     emailjs.init({ publicKey: this.emailJsConfig.publicKey });
 
-    const savedTheme = localStorage.getItem('mohan-portfolio-theme');
-    if (savedTheme === 'light' || savedTheme === 'dark') {
+    const savedTheme = localStorage.getItem('mohan-portfolio-theme') as ThemeMode | null;
+    if (savedTheme && this.themeCycle.includes(savedTheme)) {
       this.theme.set(savedTheme);
       document.documentElement.setAttribute('data-theme', savedTheme);
+      this.sfx.setMood(savedTheme);
     }
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -132,6 +178,12 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    if (this.themeFlipTimer) clearTimeout(this.themeFlipTimer);
+    if (this.themeApplyTimer) clearTimeout(this.themeApplyTimer);
+    if (this.lampClearTimer) clearTimeout(this.lampClearTimer);
+    if (this.bgmBurstTimer) clearTimeout(this.bgmBurstTimer);
+    if (this.fxBurstTimer) clearTimeout(this.fxBurstTimer);
     this.threeScene.destroy();
   }
 
@@ -144,6 +196,24 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.closeProjectModal();
+  }
+
+  /** Themed sparkle burst on every click/tap (transform + opacity only). */
+  @HostListener('document:pointerdown', ['$event'])
+  onSparkle(event: PointerEvent): void {
+    if (!this.fxEnabled() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const burst = document.createElement('div');
+    burst.className = 'click-sparkles';
+    burst.style.left = `${event.clientX}px`;
+    burst.style.top = `${event.clientY}px`;
+    for (let i = 0; i < 7; i++) {
+      const s = document.createElement('span');
+      s.style.setProperty('--a', `${(360 / 7) * i + Math.random() * 25}deg`);
+      s.style.setProperty('--d', `${26 + Math.random() * 22}px`);
+      burst.appendChild(s);
+    }
+    document.body.appendChild(burst);
+    setTimeout(() => burst.remove(), 650);
   }
 
   @HostListener('window:pointermove', ['$event'])
@@ -179,29 +249,119 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     card.style.setProperty('--glare-opacity', '0');
   }
 
-  toggleTheme(): void {
-    const next: ThemeMode = this.theme() === 'dark' ? 'light' : 'dark';
-    this.theme.set(next);
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('mohan-portfolio-theme', next);
-    this.threeScene.setTheme(next);
-    this.sfx.play(next === 'light' ? 'themeLight' : 'themeDark');
-    this.showToast(`Switched to ${next} mode`);
+  toggleTheme(event?: MouseEvent): void {
+    const current = this.pendingTheme ?? this.theme();
+    const currentIndex = this.themeCycle.indexOf(current);
+    const next = this.themeCycle[(currentIndex + 1) % this.themeCycle.length];
+    this.pendingTheme = next;
+
+    const effect: 'lamp' | 'sakura' | 'eclipse' =
+      next === 'sakura' ? 'sakura' : next === 'cyber' || next === 'emerald' ? 'eclipse' : 'lamp';
+
+    const target = event?.currentTarget as HTMLElement | null;
+    const rect = target?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : typeof window !== 'undefined' ? window.innerWidth - 72 : 0;
+    const y = rect ? rect.top + rect.height / 2 : 34;
+
+    if (this.themeApplyTimer) clearTimeout(this.themeApplyTimer);
+    if (this.lampClearTimer) clearTimeout(this.lampClearTimer);
+    if (this.themeFlipTimer) clearTimeout(this.themeFlipTimer);
+
+    const soundByTheme: Record<ThemeMode, 'themeLight' | 'themeDark' | 'themeSakura' | 'themeCyber' | 'themeEmerald'> = {
+      light: 'themeLight',
+      sakura: 'themeSakura',
+      cyber: 'themeCyber',
+      emerald: 'themeEmerald',
+      dark: 'themeDark'
+    };
+    this.sfx.play(soundByTheme[next]);
+
+    const fxId = ++this.lampWaveId;
+    this.themeTransitions.set([{ id: fxId, mode: next, effect, x, y }]);
+    this.themeFlipping.set(false);
+    setTimeout(() => this.themeFlipping.set(true));
+
+    const reducedMotion =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const igniteDelay = reducedMotion ? 0 : 115;
+
+    // Flip the actual DOM theme + 3D WebGL palette right at effect peak
+    this.themeApplyTimer = setTimeout(() => {
+      this.pendingTheme = null;
+      this.theme.set(next);
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('mohan-portfolio-theme', next);
+      this.threeScene.setTheme(next);
+      this.threeScene.triggerVisualPulse('theme');
+      this.sfx.setMood(next);
+
+      const waveByTheme: Record<ThemeMode, 'theme-light' | 'theme-dark' | 'theme-sakura' | 'theme-cyber' | 'theme-emerald'> = {
+        light: 'theme-light',
+        sakura: 'theme-sakura',
+        cyber: 'theme-cyber',
+        emerald: 'theme-emerald',
+        dark: 'theme-dark'
+      };
+      this.triggerButtonWave(waveByTheme[next], event);
+
+      const toastByTheme: Record<ThemeMode, string> = {
+        light: 'Lamp ON · Daybreak Light',
+        sakura: 'Sakura Blossom · Anime Twilight',
+        cyber: 'Total Eclipse · Cyber Violet',
+        emerald: 'Wind Horizon · Jade Shrine',
+        dark: 'Lamp OFF · Midnight Dark'
+      };
+      this.showToast(toastByTheme[next]);
+    }, igniteDelay);
+
+    this.themeFlipTimer = setTimeout(() => this.themeFlipping.set(false), 540);
+    this.lampClearTimer = setTimeout(() => {
+      this.themeTransitions.update((list) => list.filter((item) => item.id !== fxId));
+    }, 780);
   }
 
-  toggleSfx(): void {
+  toggleSfx(event?: MouseEvent): void {
     const next = this.sfx.toggle();
-    this.showToast(next ? 'Anime BGM button sounds enabled' : 'Anime BGM button sounds muted');
+    this.triggerButtonWave(next ? 'bgm-on' : 'bgm-off', event);
+    this.bgmBurst.set(null);
+    setTimeout(() => this.bgmBurst.set(next ? 'on' : 'off'));
+    if (this.bgmBurstTimer) clearTimeout(this.bgmBurstTimer);
+    this.bgmBurstTimer = setTimeout(() => this.bgmBurst.set(null), 650);
+    this.showToast(next ? 'Interactive Anime OST BGM enabled' : 'Anime OST BGM muted');
   }
 
-  toggleFx(): void {
+  toggleFx(event?: MouseEvent): void {
     const next = !this.fxEnabled();
     this.fxEnabled.set(next);
     this.threeScene.setFxEnabled(next);
     document.body.classList.toggle('fx-disabled', !next);
-    this.sfx.play(next ? 'toggleOn' : 'toggleOff');
+    this.triggerButtonWave(next ? 'fx-on' : 'fx-off', event);
+    this.fxBurst.set(null);
+    setTimeout(() => this.fxBurst.set(next ? 'on' : 'off'));
+    if (this.fxBurstTimer) clearTimeout(this.fxBurstTimer);
+    this.fxBurstTimer = setTimeout(() => this.fxBurst.set(null), 650);
+    this.sfx.play(next ? 'fxOn' : 'fxOff');
     this.updateScrollFocus();
-    this.showToast(next ? '3D effects enabled' : '3D effects paused');
+    this.showToast(next ? '3D Hologram FX activated' : '3D Hologram FX paused');
+  }
+
+  private triggerButtonWave(
+    kind: 'theme-light' | 'theme-dark' | 'theme-sakura' | 'theme-cyber' | 'theme-emerald' | 'bgm-on' | 'bgm-off' | 'fx-on' | 'fx-off',
+    event?: MouseEvent
+  ): void {
+    let x = typeof window !== 'undefined' ? window.innerWidth - 96 : 0;
+    let y = 32;
+    const target = event?.currentTarget as HTMLElement | null;
+    if (target) {
+      const rect = target.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    }
+    const id = ++this.fxWaveId;
+    this.fxWaves.update((list) => [...list.slice(-3), { id, kind, x, y }]);
+    setTimeout(() => {
+      this.fxWaves.update((list) => list.filter((item) => item.id !== id));
+    }, 840);
   }
 
   toggleMobileMenu(): void {
@@ -221,10 +381,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.sfx.play('tab');
   }
 
-  inspectOrbitNode(item: SkillOrbitItem, clicked = false): void {
+  inspectOrbitNode(item: SkillOrbitItem, clicked = false, idx = 0): void {
     this.activeOrbitNode.set(`${item.label} — ${item.detail}`);
     this.highlightedOrbitLabel.set(item.label);
-    if (clicked) this.sfx.play('node');
+    if (clicked) {
+      this.sfx.play('node');
+    } else {
+      this.sfx.playOrbitHover(idx);
+    }
   }
 
   openProjectModal(project: ProjectItem): void {
@@ -339,8 +503,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           this.emailJsConfig.templateId,
           {
             name,
+            from_name: name,
+            user_name: name,
             email,
+            from_email: email,
+            user_email: email,
+            reply_to: email,
             title: rawSubject,
+            subject: rawSubject,
             message,
             time: submittedAt
           },
