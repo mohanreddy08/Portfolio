@@ -12,7 +12,7 @@
   [style.left.px]="cursorX()"
   [style.top.px]="cursorY()"
 ></div>
-<a class="skip-link" href="#main-content" (click)="sfx.play('nav')">Skip to main content</a>
+<a class="skip-link" href="#main-content" (click)="sfx.play('skip')">Skip to main content</a>
 
 <header class="site-header">
   <div class="container header-inner">
@@ -144,26 +144,26 @@
           <strong>Spring Boot, Hibernate, SQL</strong>, and medical imaging AI pipelines.
         </p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="#projects" (click)="$event.preventDefault(); sfx.play('ctaPrimary'); scrollToSection('#projects')">
+          <a class="btn btn-primary" href="#projects" (click)="$event.preventDefault(); sfx.play('ctaProjects'); scrollToSection('#projects', undefined, true)">
             Explore Projects
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M5 12h14M13 5l7 7-7 7"></path>
             </svg>
           </a>
-          <a class="btn btn-secondary" href="#contact" (click)="$event.preventDefault(); sfx.play('ctaSecondary'); scrollToSection('#contact')">
+          <a class="btn btn-secondary" href="#contact" (click)="$event.preventDefault(); sfx.play('ctaContact'); scrollToSection('#contact', undefined, true)">
             Get in Touch
           </a>
         </div>
         <div class="social-row" aria-label="Developer Profiles">
-          <a href="https://github.com/mohanreddy08" target="_blank" rel="noopener noreferrer" class="social-chip" (click)="sfx.play('social')">
+          <a href="https://github.com/mohanreddy08" target="_blank" rel="noopener noreferrer" class="social-chip" (click)="sfx.play('chipGithub')">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
             GitHub
           </a>
-          <a href="https://www.linkedin.com/in/devireddy-mohan-reddy-25617b2ba" target="_blank" rel="noopener noreferrer" class="social-chip" (click)="sfx.play('social')">
+          <a href="https://www.linkedin.com/in/devireddy-mohan-reddy-25617b2ba" target="_blank" rel="noopener noreferrer" class="social-chip" (click)="sfx.play('chipLinkedin')">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"></path></svg>
             LinkedIn
           </a>
-          <a href="https://leetcode.com/u/mohan_reddy_2005/" target="_blank" rel="noopener noreferrer" class="social-chip" (click)="sfx.play('social')">
+          <a href="https://leetcode.com/u/mohan_reddy_2005/" target="_blank" rel="noopener noreferrer" class="social-chip" (click)="sfx.play('chipLeetcode')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 4-8 8 8 8M18 12h-7"></path></svg>
             LeetCode
           </a>
@@ -245,7 +245,7 @@
             href="https://github.com/mohanreddy08?tab=repositories"
             target="_blank"
             rel="noopener noreferrer"
-            (click)="sfx.play('repo')"
+            (click)="sfx.play('repoCard')"
           >
             All GitHub Repos
           </a>
@@ -297,7 +297,7 @@
                 [href]="project.githubUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                (click)="sfx.play('repo')"
+                (click)="sfx.play('repoList')"
               >
                 GitHub Repo &nearr;
               </a>
@@ -532,11 +532,11 @@
           </p>
           <div class="contact-items">
             <div class="contact-row">
-              <div><span class="mono-label">Email</span><a [href]="'mailto:' + contactEmail" (click)="sfx.play('social')">{{ contactEmail }}</a></div>
+              <div><span class="mono-label">Email</span><a [href]="'mailto:' + contactEmail" (click)="sfx.play('linkEmail')">{{ contactEmail }}</a></div>
               <button class="copy-btn" type="button" (click)="copyText(contactEmail)">Copy</button>
             </div>
             <div class="contact-row">
-              <div><span class="mono-label">Phone</span><a href="tel:+919912172482" (click)="sfx.play('social')">{{ contactPhone }}</a></div>
+              <div><span class="mono-label">Phone</span><a href="tel:+919912172482" (click)="sfx.play('linkPhone')">{{ contactPhone }}</a></div>
               <button class="copy-btn" type="button" (click)="copyText(contactPhone)">Copy</button>
             </div>
             <div class="contact-row">
@@ -564,7 +564,7 @@
               id="compose-submit-btn"
               type="submit"
               [disabled]="sendingEmail()"
-              (click)="sfx.play('ctaPrimary')"
+              (click)="sfx.play('formSubmit')"
             >
               {{ sendingEmail() ? 'Sending...' : 'Send Message' }}
             </button>
@@ -577,10 +577,10 @@
                 <p>{{ emailResult().preview }}</p>
               </div>
               <div class="contact-result-actions">
-                <a class="btn btn-primary btn-sm" [href]="emailResult().gmailUrl" target="_blank" rel="noopener noreferrer" (click)="sfx.play('ctaPrimary')">
+                <a class="btn btn-primary btn-sm" [href]="emailResult().gmailUrl" target="_blank" rel="noopener noreferrer" (click)="sfx.play('mailGmail')">
                   Open in Gmail Web &nearr;
                 </a>
-                <a class="btn btn-secondary btn-sm" [href]="emailResult().mailtoUrl" (click)="sfx.play('ctaSecondary')">
+                <a class="btn btn-secondary btn-sm" [href]="emailResult().mailtoUrl" (click)="sfx.play('mailApp')">
                   Default Mail App
                 </a>
                 <button class="copy-btn" type="button" (click)="copyText(emailResult().plainText)">Copy Message</button>
@@ -597,9 +597,9 @@
   <div class="container footer-inner">
     <p>&copy; {{ currentYear }} Mohan Reddy Devireddy &middot; Vijayawada, India</p>
     <div class="footer-links">
-      <a href="https://github.com/mohanreddy08" target="_blank" rel="noopener noreferrer" (click)="sfx.play('nav')">GitHub</a>
-      <a href="https://www.linkedin.com/in/devireddy-mohan-reddy-25617b2ba" target="_blank" rel="noopener noreferrer" (click)="sfx.play('nav')">LinkedIn</a>
-      <a href="https://leetcode.com/u/mohan_reddy_2005/" target="_blank" rel="noopener noreferrer" (click)="sfx.play('nav')">LeetCode</a>
+      <a href="https://github.com/mohanreddy08" target="_blank" rel="noopener noreferrer" (click)="sfx.play('footGithub')">GitHub</a>
+      <a href="https://www.linkedin.com/in/devireddy-mohan-reddy-25617b2ba" target="_blank" rel="noopener noreferrer" (click)="sfx.play('footLinkedin')">LinkedIn</a>
+      <a href="https://leetcode.com/u/mohan_reddy_2005/" target="_blank" rel="noopener noreferrer" (click)="sfx.play('footLeetcode')">LeetCode</a>
       <a href="#top" (click)="$event.preventDefault(); scrollToSection('#top')">Back to top &uarr;</a>
     </div>
   </div>
@@ -736,7 +736,7 @@
           }
         </ul>
         <div class="modal-footer">
-          <a class="btn btn-primary" [href]="proj.githubUrl" target="_blank" rel="noopener noreferrer" (click)="sfx.play('repo')">
+          <a class="btn btn-primary" [href]="proj.githubUrl" target="_blank" rel="noopener noreferrer" (click)="sfx.play('repoModal')">
             View on GitHub Repositories &nearr;
           </a>
         </div>

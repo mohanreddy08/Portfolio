@@ -1,0 +1,112 @@
+[debug] [2026-12-08T10:04:47.211Z] ----------------------------------------------------------------------
+[debug] [2026-12-08T10:04:47.216Z] Command:       D:\node.exe C:\Users\mohan\AppData\Local\npm-cache\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\bin\firebase.js deploy --only hosting --project mohan-dev-portfolio-d7596 --non-interactive
+[debug] [2026-12-08T10:04:47.216Z] CLI Version:   15.38.1
+[debug] [2026-12-08T10:04:47.217Z] Platform:      win32
+[debug] [2026-12-08T10:04:47.217Z] Node Version:  v24.18.0
+[debug] [2026-12-08T10:04:47.217Z] Detected Agent: claude-code_2-1-335_agent
+[debug] [2026-12-08T10:04:47.217Z] Time:          Tue Dec 08 2026 15:34:47 GMT+0530 (India Standard Time)
+[debug] [2026-12-08T10:04:47.217Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-08T10:04:56.306Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-08T10:04:56.307Z] > authorizing via signed-in user (dnvtr08@gmail.com)
+[debug] [2026-12-08T10:04:56.307Z] [iam] checking project mohan-dev-portfolio-d7596 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-08T10:04:56.331Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:04:56.332Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:04:56.334Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/mohan-dev-portfolio-d7596:testIamPermissions [none]
+[debug] [2026-12-08T10:04:56.335Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/mohan-dev-portfolio-d7596:testIamPermissions  x-goog-user-project=mohan-dev-portfolio-d7596
+[debug] [2026-12-08T10:04:56.335Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/mohan-dev-portfolio-d7596:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-08T10:04:56.822Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/mohan-dev-portfolio-d7596:testIamPermissions 200
+[debug] [2026-12-08T10:04:56.822Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/mohan-dev-portfolio-d7596:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-08T10:04:56.824Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:04:56.825Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:04:56.825Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596 [none]
+[debug] [2026-12-08T10:04:57.570Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596 200
+[debug] [2026-12-08T10:04:57.572Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596 {"projectId":"mohan-dev-portfolio-d7596","projectNumber":"1053013988113","displayName":"mohan-dev-portfolio","name":"projects/mohan-dev-portfolio-d7596","resources":{"hostingSite":"mohan-dev-portfolio-d7596"},"state":"ACTIVE","labels":{"firebase":"enabled"},"etag":"1_1509b585-39d7-47c9-85fd-f6bf62755fc3"}
+[info] 
+[info] === Deploying to 'mohan-dev-portfolio-d7596'...
+[info] 
+[info] i  deploying hosting 
+[debug] [2026-12-08T10:04:57.582Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:04:57.582Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:04:57.582Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596 [none]
+[debug] [2026-12-08T10:05:00.438Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596 200
+[debug] [2026-12-08T10:05:00.439Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596 {"name":"projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596","defaultUrl":"https://mohan-dev-portfolio-d7596.web.app","type":"DEFAULT_SITE"}
+[debug] [2026-12-08T10:05:00.447Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:00.447Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:00.449Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions [none]
+[debug] [2026-12-08T10:05:00.450Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase"}}
+[debug] [2026-12-08T10:05:04.182Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions 200
+[debug] [2026-12-08T10:05:04.183Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions {"name":"projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7","status":"CREATED","config":{},"labels":{"deployment-tool":"cli-firebase"}}
+[info] i  hosting[mohan-dev-portfolio-d7596]: beginning deploy... 
+[info] i  hosting[mohan-dev-portfolio-d7596]: found 5 files in dist/mohan-portfolio 
+[debug] [2026-12-08T10:05:04.192Z] [hosting] uploading with 200 concurrency
+[debug] [2026-12-08T10:05:04.219Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:04.219Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:04.220Z] [hosting] hash cache [ZGlzdFxtb2hhbi1wb3J0Zm9saW8] stored for 5 files
+[debug] [2026-12-08T10:05:04.220Z] [hosting][hash queue][FINAL] {"max":25,"min":3,"avg":8.2,"active":0,"complete":5,"success":5,"errored":0,"retried":0,"total":5,"elapsed":27}
+[debug] [2026-12-08T10:05:04.220Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7:populateFiles [none]
+[debug] [2026-12-08T10:05:04.220Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7:populateFiles {"files":{"/index.html":"f7769b9e9fe1e518965c786b8a2d891bc2b35fed78883e236de4f952ab375cd9","/3rdpartylicenses.txt":"689034385192c1aaf94c86d27e35663e43038a2de47c51ce9ceacc36af932ab9","/polyfills-FFHMD2TL.js":"736494ba509ebe13a13ff57f0d4921ecfd9eb2ac4e8efe5d5fc1704b4b1d9b35","/styles-JKEKFH3B.css":"c94baaec0785f59ada433075edb174cdc13257f217e19ae8dc3641b0e046f223","/main-VRC2GGSP.js":"b16c3fb7cd5d48b57589945202f12df1e703c359891ad0a546446449fc7adbb4"}}
+[info] i  hosting: adding files to version [0/5] (0%) 
+[debug] [2026-12-08T10:05:06.345Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7:populateFiles 200
+[debug] [2026-12-08T10:05:06.345Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7:populateFiles {"uploadRequiredHashes":["c94baaec0785f59ada433075edb174cdc13257f217e19ae8dc3641b0e046f223","b16c3fb7cd5d48b57589945202f12df1e703c359891ad0a546446449fc7adbb4","f7769b9e9fe1e518965c786b8a2d891bc2b35fed78883e236de4f952ab375cd9"],"uploadUrl":"https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files"}
+[debug] [2026-12-08T10:05:06.346Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:06.346Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:06.346Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:06.346Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:06.346Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:06.346Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:06.346Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/c94baaec0785f59ada433075edb174cdc13257f217e19ae8dc3641b0e046f223 [none]
+[debug] [2026-12-08T10:05:06.346Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/c94baaec0785f59ada433075edb174cdc13257f217e19ae8dc3641b0e046f223 [stream]
+[debug] [2026-12-08T10:05:06.347Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/b16c3fb7cd5d48b57589945202f12df1e703c359891ad0a546446449fc7adbb4 [none]
+[debug] [2026-12-08T10:05:06.347Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/b16c3fb7cd5d48b57589945202f12df1e703c359891ad0a546446449fc7adbb4 [stream]
+[debug] [2026-12-08T10:05:06.347Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/f7769b9e9fe1e518965c786b8a2d891bc2b35fed78883e236de4f952ab375cd9 [none]
+[debug] [2026-12-08T10:05:06.347Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/f7769b9e9fe1e518965c786b8a2d891bc2b35fed78883e236de4f952ab375cd9 [stream]
+[debug] [2026-12-08T10:05:06.349Z] [hosting][populate queue][FINAL] {"max":2127,"min":2127,"avg":2127,"active":0,"complete":1,"success":1,"errored":0,"retried":0,"total":1,"elapsed":2130}
+[debug] [2026-12-08T10:05:06.349Z] [hosting] uploads queued: 3
+[debug] [2026-12-08T10:05:08.086Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/f7769b9e9fe1e518965c786b8a2d891bc2b35fed78883e236de4f952ab375cd9 200
+[debug] [2026-12-08T10:05:08.086Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/f7769b9e9fe1e518965c786b8a2d891bc2b35fed78883e236de4f952ab375cd9 [stream]
+[debug] [2026-12-08T10:05:08.097Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/c94baaec0785f59ada433075edb174cdc13257f217e19ae8dc3641b0e046f223 200
+[debug] [2026-12-08T10:05:08.097Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/c94baaec0785f59ada433075edb174cdc13257f217e19ae8dc3641b0e046f223 [stream]
+[info] i  hosting: uploading new files [2/3] (66%) 
+[debug] [2026-12-08T10:05:08.214Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/b16c3fb7cd5d48b57589945202f12df1e703c359891ad0a546446449fc7adbb4 200
+[debug] [2026-12-08T10:05:08.214Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7/files/b16c3fb7cd5d48b57589945202f12df1e703c359891ad0a546446449fc7adbb4 [stream]
+[debug] [2026-12-08T10:05:08.214Z] [hosting][upload queue][FINAL] {"max":1868,"min":1740,"avg":1786.6666666666667,"active":0,"complete":3,"success":3,"errored":0,"retried":0,"total":3,"elapsed":1869}
+[info] i  hosting: upload complete 
+[info] +  hosting[mohan-dev-portfolio-d7596]: file upload complete 
+[debug] [2026-12-08T10:05:08.215Z] [hosting] deploy completed after 4030ms
+[debug] [2026-12-08T10:05:08.215Z] [
+  {
+    "config": {
+      "public": "dist/mohan-portfolio",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ],
+      "cleanUrls": true,
+      "trailingSlash": false,
+      "site": "mohan-dev-portfolio-d7596"
+    },
+    "version": "projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7"
+  }
+]
+[info] i  hosting[mohan-dev-portfolio-d7596]: finalizing version... 
+[debug] [2026-12-08T10:05:08.216Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:08.216Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:08.216Z] >>> [apiv2][query] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7 updateMask=status%2Cconfig
+[debug] [2026-12-08T10:05:08.216Z] >>> [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7 {"status":"FINALIZED","config":{"rewrites":[{"glob":"**","path":"/index.html"}],"cleanUrls":true,"trailingSlashBehavior":"REMOVE"}}
+[debug] [2026-12-08T10:05:11.369Z] <<< [apiv2][status] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7 200
+[debug] [2026-12-08T10:05:11.369Z] <<< [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7 {"name":"projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/versions/33a6089441df3ee7","status":"FINALIZED","config":{"rewrites":[{"glob":"**","path":"/index.html"}],"cleanUrls":true,"trailingSlashBehavior":"REMOVE"},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-08T10:05:01.613786Z","createUser":{"email":"dnvtr08@gmail.com"},"finalizeTime":"2026-12-08T10:05:10.894740Z","finalizeUser":{"email":"dnvtr08@gmail.com"}}
+[debug] [2026-12-08T10:05:11.369Z] [hosting] finalized version for mohan-dev-portfolio-d7596:[object Object]
+[info] +  hosting[mohan-dev-portfolio-d7596]: version finalized 
+[info] i  hosting[mohan-dev-portfolio-d7596]: releasing new version... 
+[debug] [2026-12-08T10:05:11.370Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:11.370Z] Checked if tokens are valid: true, expires at: 1796727052907
+[debug] [2026-12-08T10:05:11.370Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/channels/live/releases versionName=projects%2Fmohan-dev-portfolio-d7596%2Fsites%2Fmohan-dev-portfolio-d7596%2Fversions%2F33a6089441df3ee7
+[debug] [2026-12-08T10:05:11.370Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/mohan-dev-portfolio-d7596/sites/mohan-dev-portfolio-d7596/channels/live/releases {}

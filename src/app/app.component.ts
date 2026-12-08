@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import emailjs from '@emailjs/browser';
@@ -255,8 +255,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const next = this.themeCycle[(currentIndex + 1) % this.themeCycle.length];
     this.pendingTheme = next;
 
-    const effect: 'lamp' | 'sakura' | 'eclipse' =
-      next === 'sakura' ? 'sakura' : next === 'cyber' || next === 'emerald' ? 'eclipse' : 'lamp';
+    // Dark & Light now share the same cinematic stage family as the other themes (sun/moon eclipse)
+    const effect: 'lamp' | 'sakura' | 'eclipse' = next === 'sakura' ? 'sakura' : 'eclipse';
 
     const target = event?.currentTarget as HTMLElement | null;
     const rect = target?.getBoundingClientRect();
@@ -305,11 +305,11 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.triggerButtonWave(waveByTheme[next], event);
 
       const toastByTheme: Record<ThemeMode, string> = {
-        light: 'Lamp ON · Daybreak Light',
-        sakura: 'Sakura Blossom · Anime Twilight',
-        cyber: 'Total Eclipse · Cyber Violet',
-        emerald: 'Wind Horizon · Jade Shrine',
-        dark: 'Lamp OFF · Midnight Dark'
+        light: 'Lamp ON Â· Daybreak Light',
+        sakura: 'Sakura Blossom Â· Anime Twilight',
+        cyber: 'Total Eclipse Â· Cyber Violet',
+        emerald: 'Wind Horizon Â· Jade Shrine',
+        dark: 'Lamp OFF Â· Midnight Dark'
       };
       this.showToast(toastByTheme[next]);
     }, igniteDelay);
@@ -322,7 +322,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   toggleSfx(event?: MouseEvent): void {
     const next = this.sfx.toggle();
-    this.triggerButtonWave(next ? 'bgm-on' : 'bgm-off', event);
+    this.spawnButtonBurst(next ? 'bgm-on' : 'bgm-off', event);
     this.bgmBurst.set(null);
     setTimeout(() => this.bgmBurst.set(next ? 'on' : 'off'));
     if (this.bgmBurstTimer) clearTimeout(this.bgmBurstTimer);
@@ -335,7 +335,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.fxEnabled.set(next);
     this.threeScene.setFxEnabled(next);
     document.body.classList.toggle('fx-disabled', !next);
-    this.triggerButtonWave(next ? 'fx-on' : 'fx-off', event);
+    this.spawnButtonBurst(next ? 'fx-on' : 'fx-off', event);
     this.fxBurst.set(null);
     setTimeout(() => this.fxBurst.set(next ? 'on' : 'off'));
     if (this.fxBurstTimer) clearTimeout(this.fxBurstTimer);
@@ -343,6 +343,40 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.sfx.play(next ? 'fxOn' : 'fxOff');
     this.updateScrollFocus();
     this.showToast(next ? '3D Hologram FX activated' : '3D Hologram FX paused');
+  }
+
+  /** BGM: floating music notes. 3D FX: rotating crystal shards (burst out when on, collapse in when off). */
+  private spawnButtonBurst(kind: 'bgm-on' | 'bgm-off' | 'fx-on' | 'fx-off', event?: MouseEvent): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const target = event?.currentTarget as HTMLElement | null;
+    const rect = target?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 96;
+    const y = rect ? rect.top + rect.height / 2 : 32;
+    const root = document.createElement('div');
+    root.className = 'btn-burst';
+    root.dataset['kind'] = kind;
+    root.style.left = `${x}px`;
+    root.style.top = `${y}px`;
+    const isBgm = kind.startsWith('bgm');
+    const glyphs = ['â™ª', 'â™«', 'â™¬', 'â™©', 'â™ª', 'â™«'];
+    const count = isBgm ? 6 : 8;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      if (isBgm) {
+        s.textContent = glyphs[i % glyphs.length];
+        s.style.setProperty('--dx', `${(i - 2.5) * 16}px`);
+        s.style.setProperty('--dy', `${-(46 + (i % 3) * 18)}px`);
+        s.style.setProperty('--rot', `${(i % 2 ? 1 : -1) * (14 + i * 6)}deg`);
+      } else {
+        const a = (360 / count) * i;
+        s.style.setProperty('--a', `${a}deg`);
+        s.style.setProperty('--d', `${44 + (i % 2) * 14}px`);
+      }
+      s.style.animationDelay = `${i * 35}ms`;
+      root.appendChild(s);
+    }
+    document.body.appendChild(root);
+    setTimeout(() => root.remove(), 1100);
   }
 
   private triggerButtonWave(
@@ -367,25 +401,25 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   toggleMobileMenu(): void {
     const next = !this.mobileMenuOpen();
     this.mobileMenuOpen.set(next);
-    this.sfx.play(next ? 'toggleOn' : 'toggleOff');
+    this.sfx.play(next ? 'menuOpen' : 'menuClose');
   }
 
   setFilter(category: ProjectCategory): void {
     this.activeFilter.set(category);
-    this.sfx.play('filter');
+    this.sfx.play(({ all: 'filterAll', ai: 'filterAi', fullstack: 'filterFullstack', frontend: 'filterFrontend' } as const)[category]);
     setTimeout(() => this.updateScrollFocus());
   }
 
   setCredentialTab(tab: CredentialTab): void {
     this.activeCredTab.set(tab);
-    this.sfx.play('tab');
+    this.sfx.play(({ certifications: 'tabCerts', hackathons: 'tabHackathons', achievements: 'tabAchievements' } as const)[tab]);
   }
 
   inspectOrbitNode(item: SkillOrbitItem, clicked = false, idx = 0): void {
-    this.activeOrbitNode.set(`${item.label} — ${item.detail}`);
+    this.activeOrbitNode.set(`${item.label} â€” ${item.detail}`);
     this.highlightedOrbitLabel.set(item.label);
     if (clicked) {
-      this.sfx.play('node');
+      this.sfx.play('node', idx);
     } else {
       this.sfx.playOrbitHover(idx);
     }
@@ -432,20 +466,31 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   selectArchNode(node: ArchNodeSpec): void {
     this.selectedArchNode.set(node);
-    this.sfx.play('node');
+    this.sfx.play('node', this.selectedProject()?.arch.nodes.indexOf(node) ?? 0);
   }
 
   selectSkillStage(stage: SkillFlowStep): void {
     this.selectedSkillStage.set(stage);
-    this.sfx.play('node');
+    this.sfx.play('node', 5 + (this.selectedProject()?.skillFlow.indexOf(stage) ?? 0));
   }
 
-  scrollToSection(href: string, dockIndex?: number): void {
+  scrollToSection(href: string, dockIndex?: number, silent = false): void {
     this.mobileMenuOpen.set(false);
-    if (dockIndex !== undefined) {
+    if (silent) {
+      // caller already played this button's own phrase
+    } else if (dockIndex !== undefined) {
       this.sfx.play('dock', dockIndex);
     } else {
-      this.sfx.play('nav');
+      const navSounds: Record<string, 'navHome' | 'navAbout' | 'navProjects' | 'navExperience' | 'navSkills' | 'navCreds' | 'navContact'> = {
+        '#top': 'navHome',
+        '#about': 'navAbout',
+        '#projects': 'navProjects',
+        '#experience': 'navExperience',
+        '#skills': 'navSkills',
+        '#credentials': 'navCreds',
+        '#contact': 'navContact'
+      };
+      this.sfx.play(navSounds[href] ?? 'navHome');
     }
     if (href === '#top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -534,8 +579,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       badge: delivered
         ? `Email Sent Automatically via EmailJS (${submittedAt})`
         : hasKeys
-          ? `Direct send failed${errorDetail ? `: ${errorDetail}` : ' — use quick options below'}`
-          : 'EmailJS credentials are missing — use quick options below',
+          ? `Direct send failed${errorDetail ? `: ${errorDetail}` : ' â€” use quick options below'}`
+          : 'EmailJS credentials are missing â€” use quick options below',
       preview: `Subject: ${rawSubject}\nFrom: ${name} (${email})\nTime: ${submittedAt}\n${message}`,
       gmailUrl,
       mailtoUrl,
@@ -550,7 +595,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.showToast('Email sent successfully via EmailJS!');
     } else {
       this.sfx.play('click');
-      this.showToast('Could not send via EmailJS — use Gmail Web, Mail App, or Copy below.');
+      this.showToast('Could not send via EmailJS â€” use Gmail Web, Mail App, or Copy below.');
     }
   }
 
@@ -603,3 +648,4 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.toastTimer = setTimeout(() => this.toastMessage.set(''), 2600);
   }
 }
+

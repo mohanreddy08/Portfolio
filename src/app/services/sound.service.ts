@@ -1,18 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+﻿import { Injectable, signal } from '@angular/core';
 import { SoundPreset } from '../models/portfolio.model';
 
-type SilkVoice = 'rhodes' | 'harp' | 'musicBox' | 'flute' | 'warmPad';
-
-interface SilkNote {
-  freq: number;
-  duration?: number;
-  gain?: number;
-  delay?: number;
-  voice?: SilkVoice;
-  pan?: number;
-  /** Absolute AudioContext time; overrides `delay` (used by the ambient scheduler). */
-  at?: number;
-}
+import { SilkNote, buildSignatures, nodeNotes } from './anime-sounds';
 
 type MoodTheme = 'dark' | 'light' | 'sakura' | 'cyber' | 'emerald';
 
@@ -106,6 +95,9 @@ export class SoundService {
   private ambientStep = 0;
   private ambientChord = 0;
   private lastHoverEl: Element | null = null;
+  /** AudioContext time until which a button phrase is sounding (hover glints stay silent meanwhile). */
+  private busyUntil = 0;
+  private readonly signatures = buildSignatures();
   private readonly hoverScale = [0, 2, 4, 7, 9, 12, 14, 16];
 
   readonly enabled = signal<boolean>(localStorage.getItem(this.storageKey) !== 'false');
@@ -327,11 +319,11 @@ export class SoundService {
     this.enabled.set(next);
     localStorage.setItem(this.storageKey, String(next));
     if (next) {
-      this.play('toggleOn', 0, true);
+      this.play('bgmOn', 0, true);
       this.startAmbient();
     } else {
       this.stopAmbient(0.6);
-      this.play('toggleOff', 0, true);
+      this.play('bgmOff', 0, true);
     }
     return next;
   }
@@ -345,44 +337,9 @@ export class SoundService {
     if (this.ctx) this.ambientNextTime = Math.max(this.ambientNextTime, this.ctx.currentTime + 0.35);
   }
 
-  /** Rising / falling shimmer sweep layered under theme-change phrases. */
-  playSweep(up: boolean): void {
-    if (!this.enabled()) return;
-    const audio = this.getContext();
-    if (!audio || audio.state !== 'running') return;
-    const t = audio.currentTime;
-    const osc = audio.createOscillator();
-    const osc2 = audio.createOscillator();
-    const filter = audio.createBiquadFilter();
-    const g = audio.createGain();
-    osc.type = 'sine';
-    osc2.type = 'triangle';
-    const from = up ? 260 : 1500;
-    const to = up ? 1500 : 260;
-    osc.frequency.setValueAtTime(from, t);
-    osc.frequency.exponentialRampToValueAtTime(to, t + 0.55);
-    osc2.frequency.setValueAtTime(from * 1.5, t);
-    osc2.frequency.exponentialRampToValueAtTime(to * 1.5, t + 0.55);
-    filter.type = 'bandpass';
-    filter.Q.setValueAtTime(4, t);
-    filter.frequency.setValueAtTime(from, t);
-    filter.frequency.exponentialRampToValueAtTime(to, t + 0.55);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.05, t + (up ? 0.4 : 0.1));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
-    osc.connect(filter);
-    osc2.connect(filter);
-    filter.connect(g);
-    g.connect(this.dryGain ?? audio.destination);
-    if (this.wetInput) g.connect(this.wetInput);
-    osc.start(t);
-    osc2.start(t);
-    osc.stop(t + 0.66);
-    osc2.stop(t + 0.66);
-  }
-
   private playHoverGlint(el: Element): void {
     if (!this.enabled() || !this.ctx || this.ctx.state !== 'running') return;
+    if (this.ctx.currentTime < this.busyUntil) return; // never layer over a button phrase
     const now = performance.now();
     if (now - this.lastHoverAt < 70) return;
     this.lastHoverAt = now;
@@ -489,6 +446,7 @@ export class SoundService {
   /** Interactive soft music-box preview glint when hovering dock icons or 3D orbit nodes. */
   playDockHover(index: number): void {
     if (!this.enabled() || !this.ctx || this.ctx.state !== 'running') return;
+    if (this.ctx.currentTime < this.busyUntil) return;
     const now = performance.now();
     if (now - this.lastHoverAt < 95) return;
     this.lastHoverAt = now;
@@ -512,6 +470,7 @@ export class SoundService {
 
   playOrbitHover(index: number): void {
     if (!this.enabled() || !this.ctx || this.ctx.state !== 'running') return;
+    if (this.ctx.currentTime < this.busyUntil) return;
     const now = performance.now();
     if (now - this.lastHoverAt < 95) return;
     this.lastHoverAt = now;
@@ -536,8 +495,20 @@ export class SoundService {
   play(preset: SoundPreset = 'click', arg = 0, force = false): void {
     if (!this.enabled() && !force) return;
 
-    if (preset === 'themeDark') this.playSweep(false);
-    else if (preset.startsWith('theme')) this.playSweep(true);
+    // Every button owns a unique anime-style phrase; a new press cuts the previous one (no stacking)
+    if (preset === 'node') {
+      this.playPhrase(nodeNotes(arg), true);
+      return;
+    }
+    if (preset === 'dock') {
+      this.playPhrase(this.dockTracks[Math.abs(arg) % this.dockTracks.length], true);
+      return;
+    }
+    const sig = this.signatures[preset];
+    if (sig) {
+      this.playPhrase(sig, true);
+      return;
+    }
 
     switch (preset) {
       case 'ctaPrimary':
@@ -623,13 +594,7 @@ export class SoundService {
         // One Piece: We Are! ending celebration
         this.playPhrase(this.tracks.onePieceWeAre, true);
         break;
-      case 'dock': {
-        const track = this.dockTracks[Math.abs(arg) % this.dockTracks.length];
-        this.playPhrase(track, true);
-        break;
-      }
       case 'nav':
-      case 'node':
       default: {
         // Interactive Anime OST bar-by-bar progression across every click
         const bar = this.interactivePlaylist[this.seqCursor % this.interactivePlaylist.length];
@@ -711,6 +676,19 @@ export class SoundService {
       this.activePhraseBus = phraseBus;
 
       notes.forEach((note) => this.scheduleSilkNote(audio, phraseBus, note));
+
+      // Mark the phrase as sounding and duck the ambient bed so nothing stacks or muddies
+      const t = audio.currentTime;
+      const phraseEnd = notes.reduce((end, n) => Math.max(end, (n.delay ?? 0) + (n.duration ?? 0.44)), 0);
+      this.busyUntil = t + Math.min(phraseEnd, 1.4);
+      if (this.ambientBus) {
+        const g = this.ambientBus.gain;
+        g.cancelScheduledValues(t);
+        g.setValueAtTime(Math.max(0.0001, g.value), t);
+        g.linearRampToValueAtTime(0.08, t + 0.06);
+        g.setValueAtTime(0.08, t + phraseEnd);
+        g.linearRampToValueAtTime(0.55, t + phraseEnd + 1.2);
+      }
     };
 
     if (audio.state === 'suspended') {
@@ -729,7 +707,8 @@ export class SoundService {
     const startAt = note.at ?? audio.currentTime + delay;
 
     const noteBus = audio.createGain();
-    const attack = voice === 'warmPad' ? 0.065 : voice === 'flute' ? 0.036 : 0.014;
+    const attack =
+      voice === 'warmPad' ? 0.065 : voice === 'flute' ? 0.036 : voice === 'brass' ? 0.04 : voice === 'taiko' || voice === 'shamisen' ? 0.004 : 0.014;
     noteBus.gain.setValueAtTime(0.0001, startAt);
     noteBus.gain.linearRampToValueAtTime(gain, startAt + attack);
     noteBus.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
@@ -779,6 +758,34 @@ export class SoundService {
       shimmerGain.gain.setValueAtTime(0.12, startAt);
       shimmerGain.gain.exponentialRampToValueAtTime(0.015, startAt + 0.08);
       warmthFilter.frequency.setValueAtTime(3400, startAt);
+    } else if (voice === 'taiko') {
+      // Deep taiko drum hit: fast pitch drop + low-passed body
+      oscBody.type = 'sine';
+      oscShimmer.type = 'triangle';
+      oscBody.frequency.setValueAtTime(freq * 2.4, startAt);
+      oscBody.frequency.exponentialRampToValueAtTime(freq, startAt + 0.09);
+      oscShimmer.frequency.setValueAtTime(freq * 0.5, startAt);
+      shimmerGain.gain.setValueAtTime(0.3, startAt);
+      warmthFilter.frequency.setValueAtTime(420, startAt);
+    } else if (voice === 'shamisen') {
+      // Plucked shamisen: bright saw pluck that darkens quickly
+      oscBody.type = 'sawtooth';
+      oscShimmer.type = 'square';
+      oscBody.frequency.setValueAtTime(freq, startAt);
+      oscShimmer.frequency.setValueAtTime(freq * 2, startAt);
+      shimmerGain.gain.setValueAtTime(0.05, startAt);
+      warmthFilter.frequency.setValueAtTime(3200, startAt);
+      warmthFilter.frequency.exponentialRampToValueAtTime(800, startAt + Math.min(duration, 0.25));
+    } else if (voice === 'brass') {
+      // Soft heroic brass swell
+      oscBody.type = 'sawtooth';
+      oscShimmer.type = 'sawtooth';
+      oscBody.frequency.setValueAtTime(freq, startAt);
+      oscShimmer.frequency.setValueAtTime(freq, startAt);
+      oscShimmer.detune.setValueAtTime(7, startAt);
+      shimmerGain.gain.setValueAtTime(0.6, startAt);
+      warmthFilter.frequency.setValueAtTime(700, startAt);
+      warmthFilter.frequency.linearRampToValueAtTime(2300, startAt + 0.09);
     } else {
       // Warm pad root cushion
       oscBody.type = 'sine';

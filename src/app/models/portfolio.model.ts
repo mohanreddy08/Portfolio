@@ -25,7 +25,16 @@ export type SoundPreset =
   | 'themeEmerald'
   | 'node'
   | 'success'
-  | 'dock';
+  | 'dock'
+  | 'skip'
+  | 'ctaProjects' | 'ctaContact' | 'chipGithub' | 'chipLinkedin' | 'chipLeetcode'
+  | 'linkEmail' | 'linkPhone' | 'repoCard' | 'repoList' | 'repoModal'
+  | 'formSubmit' | 'mailGmail' | 'mailApp' | 'footGithub' | 'footLinkedin' | 'footLeetcode'
+  | 'menuOpen' | 'menuClose'
+  | 'filterAll' | 'filterAi' | 'filterFullstack' | 'filterFrontend'
+  | 'tabCerts' | 'tabHackathons' | 'tabAchievements'
+  | 'navHome' | 'navAbout' | 'navProjects' | 'navExperience' | 'navSkills' | 'navCreds' | 'navContact'
+  | 'bgmOn' | 'bgmOff';
 
 export interface SkillFlowStep {
   title: string;
