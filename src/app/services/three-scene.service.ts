@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import * as THREE from 'three';
 import { ArchPreset, SkillFlowStep, SkillOrbitItem, ThemeMode } from '../models/portfolio.model';
+import { BgScene, buildDaySky, buildJadeForest, buildSakura, buildSolarSystem, buildSynthwave } from './bg-scenes';
 
 export interface ProjectedPoint {
   x: number;
@@ -95,100 +96,28 @@ export class ThreeSceneService {
     const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.set(0, 0, 9.5);
 
-    const p = this.getPalette();
-    const coreGroup = new THREE.Group();
-    scene.add(coreGroup);
-
-    const outerMat = new THREE.MeshBasicMaterial({ color: p.primary, wireframe: true, transparent: true, opacity: p.wireOpacity });
-    const outerMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(2.15, 1), outerMat);
-    coreGroup.add(outerMesh);
-
-    const innerMat = new THREE.MeshBasicMaterial({ color: p.secondary, wireframe: true, transparent: true, opacity: 0.36 });
-    const innerMesh = new THREE.Mesh(new THREE.OctahedronGeometry(1.12, 0), innerMat);
-    coreGroup.add(innerMesh);
-
-    const ringMat1 = new THREE.MeshBasicMaterial({ color: p.primary, transparent: true, opacity: 0.28 });
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.016, 12, 96), ringMat1);
-    ring1.rotation.x = Math.PI * 0.36;
-    ring1.rotation.y = Math.PI * 0.18;
-    coreGroup.add(ring1);
-
-    const ringMat2 = new THREE.MeshBasicMaterial({ color: p.secondary, transparent: true, opacity: 0.22 });
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.014, 12, 96), ringMat2);
-    ring2.rotation.x = -Math.PI * 0.28;
-    ring2.rotation.z = Math.PI * 0.24;
-    coreGroup.add(ring2);
-
-    const satGroup = new THREE.Group();
-    const satGeo = new THREE.SphereGeometry(0.06, 12, 12);
-    const satMat = new THREE.MeshBasicMaterial({ color: p.accent, transparent: true, opacity: 0.85 });
-    for (let i = 0; i < 8; i++) {
-      const angle = (i / 8) * Math.PI * 2;
-      const sat = new THREE.Mesh(satGeo, satMat);
-      sat.position.set(Math.cos(angle) * 2.85, Math.sin(angle) * 2.85 * 0.45, Math.sin(angle) * 1.4);
-      satGroup.add(sat);
-    }
-    coreGroup.add(satGroup);
-
-    const particleCount = 520;
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-    const c1 = new THREE.Color(p.primary);
-    const c2 = new THREE.Color(p.secondary);
-    const c3 = new THREE.Color(p.accent);
-    for (let i = 0; i < particleCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 28;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 20;
-      positions[i * 3 + 2] = Math.random() * 16 - 11;
-      const pick = i % 7 === 0 ? c3 : i % 2 === 0 ? c1 : c2;
-      colors[i * 3] = pick.r;
-      colors[i * 3 + 1] = pick.g;
-      colors[i * 3 + 2] = pick.b;
-    }
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const particles = new THREE.Points(
-      particleGeo,
-      new THREE.PointsMaterial({ size: 0.075, vertexColors: true, transparent: true, opacity: 0.78 })
-    );
-    scene.add(particles);
-
-    const waveGeo = new THREE.PlaneGeometry(34, 22, 30, 20);
-    const waveBaseZ = new Float32Array(waveGeo.attributes['position'].count);
-    for (let i = 0; i < waveGeo.attributes['position'].count; i++) {
-      waveBaseZ[i] = waveGeo.attributes['position'].getZ(i);
-    }
-    const waveMat = new THREE.MeshBasicMaterial({ color: p.secondary, wireframe: true, transparent: true, opacity: 0.14 });
-    const waveMesh = new THREE.Mesh(waveGeo, waveMat);
-    waveMesh.rotation.x = -Math.PI * 0.42;
-    waveMesh.position.set(0, -3.55, -3.5);
-    scene.add(waveMesh);
-
-    const topWaveMat = new THREE.MeshBasicMaterial({ color: p.primary, wireframe: true, transparent: true, opacity: 0.1 });
-    const topWaveMesh = new THREE.Mesh(waveGeo, topWaveMat);
-    topWaveMesh.rotation.x = Math.PI * 0.44;
-    topWaveMesh.position.set(0, 4.1, -4.2);
-    scene.add(topWaveMesh);
-
-    const ribbonMat = new THREE.MeshBasicMaterial({ color: p.ribbon, wireframe: true, transparent: true, opacity: 0.085 });
-    const ribbonMesh = new THREE.Mesh(new THREE.TorusKnotGeometry(4.4, 0.35, 110, 14, 2, 3), ribbonMat);
-    ribbonMesh.position.set(-0.6, 0.2, -4.6);
-    scene.add(ribbonMesh);
-
-    const sideMatA = new THREE.MeshBasicMaterial({ color: p.primary, wireframe: true, transparent: true, opacity: 0.28 });
-    const sideMatB = new THREE.MeshBasicMaterial({ color: p.accent, wireframe: true, transparent: true, opacity: 0.24 });
-    const sideCrystals: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }> = [];
-    [
-      { x: -4.4, y: 1.5, z: -1.8, geo: new THREE.OctahedronGeometry(0.68, 0), mat: sideMatA },
-      { x: -4.1, y: -1.6, z: -1.2, geo: new THREE.TorusKnotGeometry(0.36, 0.14, 48, 8), mat: sideMatB },
-      { x: 4.5, y: -1.9, z: -1.5, geo: new THREE.TetrahedronGeometry(0.72, 0), mat: sideMatA }
-    ].forEach((cfg, idx) => {
-      const mesh = new THREE.Mesh(cfg.geo, cfg.mat);
-      mesh.position.set(cfg.x, cfg.y, cfg.z);
-      scene.add(mesh);
-      sideCrystals.push({ mesh, baseY: cfg.y, phase: idx * 1.9 });
-    });
+    // One 3D world per theme, built lazily the first time it is needed
+    const builders: Record<ThemeMode, () => BgScene> = {
+      dark: buildSolarSystem,
+      light: buildDaySky,
+      sakura: buildSakura,
+      cyber: buildSynthwave,
+      emerald: buildJadeForest
+    };
+    const worlds = new Map<ThemeMode, BgScene>();
+    const showWorld = (): BgScene => {
+      let w = worlds.get(this.theme);
+      if (!w) {
+        w = builders[this.theme]();
+        scene.add(w.group);
+        worlds.set(this.theme, w);
+      }
+      worlds.forEach((world, key) => {
+        world.group.visible = key === this.theme;
+      });
+      return w;
+    };
+    let active = showWorld();
 
     let pointerX = 0;
     let pointerY = 0;
@@ -200,14 +129,6 @@ export class ThreeSceneService {
     let smoothScrollRatio = 0;
     let visualPulse = 0;
     const clock = new THREE.Clock();
-
-    const updatePlacement = (): void => {
-      const wide = window.innerWidth >= 960;
-      sideCrystals.forEach((c) => {
-        c.mesh.visible = wide;
-      });
-    };
-    updatePlacement();
 
     window.addEventListener(
       'scroll',
@@ -237,15 +158,17 @@ export class ThreeSceneService {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       this.bgRenderer.setSize(window.innerWidth, window.innerHeight, false);
-      updatePlacement();
     });
 
+    let lastElapsed = 0;
     const renderFrame = (): void => {
       if (!this.fxEnabled || !this.bgRenderer) {
         this.bgRafId = null;
         return;
       }
       const elapsed = clock.getElapsedTime();
+      const dt = Math.min(0.05, elapsed - lastElapsed);
+      lastElapsed = elapsed;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const scrollRatio = window.scrollY / maxScroll;
 
@@ -253,71 +176,33 @@ export class ThreeSceneService {
       scrollImpulse *= 0.92;
       visualPulse *= 0.92;
       if (visualPulse < 0.002) visualPulse = 0;
-      cumulativeSpin += scrollImpulse * 0.18 + visualPulse * 0.055;
+      cumulativeSpin += scrollImpulse * 0.12 + visualPulse * 0.04;
       pointerX += (targetX - pointerX) * 0.04;
       pointerY += (targetY - pointerY) * 0.04;
 
       const wide = window.innerWidth >= 960;
-      const baseX = wide ? 2.55 : 0.4;
-      const baseY = wide ? 0.15 : 0.85;
-      const baseScale = wide ? 1 : 0.78;
-      const pulse = 1 + Math.min(0.48, Math.abs(scrollImpulse) * 0.48 + visualPulse * 0.24);
-
-      const themePalette = this.getPalette();
-      outerMat.opacity = Math.min(0.85, themePalette.wireOpacity + visualPulse * 0.28);
-      ringMat1.opacity = Math.min(0.78, 0.28 + visualPulse * 0.34);
-      ringMat2.opacity = Math.min(0.68, 0.22 + visualPulse * 0.28);
-
-      coreGroup.scale.setScalar(baseScale * pulse);
-      coreGroup.position.x = baseX - Math.sin(smoothScrollRatio * Math.PI) * (wide ? 1.15 : 0.45);
-      coreGroup.position.y = baseY + Math.sin(smoothScrollRatio * Math.PI * 2) * 0.55;
-      coreGroup.position.z = Math.sin(smoothScrollRatio * Math.PI * 2) * 0.95;
-
-      outerMesh.rotation.y = elapsed * 0.16 + pointerX * 0.45 + smoothScrollRatio * 3.4 + cumulativeSpin;
-      outerMesh.rotation.x = elapsed * 0.11 - pointerY * 0.35 + smoothScrollRatio * 1.8 + scrollImpulse * 1.05;
-      innerMesh.rotation.y = -elapsed * 0.28 - pointerX * 0.35 - cumulativeSpin * 1.5;
-      innerMesh.rotation.z = elapsed * 0.22 + scrollImpulse * 1.2;
-
-      ring1.rotation.z = elapsed * 0.14 + cumulativeSpin * 0.9;
-      ring1.rotation.x = Math.PI * 0.36 + scrollImpulse * 0.65;
-      ring2.rotation.y = -elapsed * 0.18 - cumulativeSpin * 1.0;
-      ring2.rotation.z = Math.PI * 0.24 - scrollImpulse * 0.65;
-      satGroup.rotation.y = elapsed * 0.25 + cumulativeSpin * 1.3;
-
-      const wavePos = waveGeo.attributes['position'];
-      for (let i = 0; i < wavePos.count; i++) {
-        const wx = wavePos.getX(i);
-        const wy = wavePos.getY(i);
-        const h =
-          Math.sin(wx * 0.35 + elapsed * 1.1 + cumulativeSpin) * 0.42 +
-          Math.cos(wy * 0.45 + smoothScrollRatio * 6.0) * (0.38 + Math.abs(scrollImpulse) * 0.9);
-        wavePos.setZ(i, waveBaseZ[i] + h);
-      }
-      wavePos.needsUpdate = true;
-
-      sideCrystals.forEach((item, idx) => {
-        item.mesh.rotation.x = elapsed * (0.28 + idx * 0.08) + cumulativeSpin * 0.9;
-        item.mesh.rotation.y = elapsed * (0.34 - idx * 0.06) - cumulativeSpin * 1.1;
-        item.mesh.position.y = item.baseY + Math.sin(elapsed * 0.9 + item.phase + smoothScrollRatio * 4) * 0.45;
+      const a = active.anchor(wide);
+      const pulse = 1 + Math.min(0.5, Math.abs(scrollImpulse) * 0.4 + visualPulse * 0.22);
+      active.group.scale.setScalar(a.scale * pulse);
+      active.group.position.set(
+        a.x - Math.sin(smoothScrollRatio * Math.PI) * a.drift,
+        a.y + Math.sin(smoothScrollRatio * Math.PI * 2) * a.bob,
+        Math.sin(smoothScrollRatio * Math.PI * 2) * 0.8 * (a.drift > 0 ? 1 : 0)
+      );
+      active.update({
+        elapsed,
+        dt,
+        scrollImpulse,
+        smoothScroll: smoothScrollRatio,
+        spin: cumulativeSpin,
+        pulse: visualPulse,
+        px: pointerX,
+        py: pointerY,
+        wide
       });
 
-      const pAttr = particleGeo.attributes['position'];
-      const zStep = scrollImpulse * 0.28 + 0.004;
-      for (let i = 0; i < particleCount; i++) {
-        let pz = pAttr.getZ(i) + zStep;
-        if (pz > 5) pz = -11;
-        if (pz < -11) pz = 5;
-        pAttr.setZ(i, pz);
-      }
-      pAttr.needsUpdate = true;
-
-      particles.rotation.y = elapsed * 0.025 + pointerX * 0.08 + cumulativeSpin * 0.2;
-      particles.rotation.x = -pointerY * 0.06 + (smoothScrollRatio - 0.5) * 0.45;
-      ribbonMesh.rotation.y = elapsed * 0.08 - cumulativeSpin * 0.45;
-      ribbonMesh.rotation.x = Math.sin(elapsed * 0.14) * 0.25 + smoothScrollRatio * 1.4;
-
-      camera.position.x = pointerX * 0.48;
-      camera.position.y = -pointerY * 0.38;
+      camera.position.x = pointerX * 0.55;
+      camera.position.y = -pointerY * 0.42;
       camera.lookAt(0, 0, 0);
 
       this.bgRenderer.render(scene, camera);
@@ -325,18 +210,7 @@ export class ThreeSceneService {
     };
 
     this.bgThemeUpdater = () => {
-      const next = this.getPalette();
-      outerMat.color.setHex(next.primary);
-      outerMat.opacity = next.wireOpacity;
-      innerMat.color.setHex(next.secondary);
-      ringMat1.color.setHex(next.primary);
-      ringMat2.color.setHex(next.secondary);
-      satMat.color.setHex(next.accent);
-      waveMat.color.setHex(next.secondary);
-      topWaveMat.color.setHex(next.primary);
-      ribbonMat.color.setHex(next.ribbon);
-      sideMatA.color.setHex(next.primary);
-      sideMatB.color.setHex(next.accent);
+      active = showWorld();
       if (!this.fxEnabled) this.bgRenderer?.render(scene, camera);
     };
 
@@ -353,6 +227,7 @@ export class ThreeSceneService {
         this.bgRenderer?.render(scene, camera);
       }
     };
+
 
     if (this.fxEnabled) {
       this.bgRafId = requestAnimationFrame(renderFrame);

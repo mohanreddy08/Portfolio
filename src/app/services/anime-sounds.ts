@@ -125,6 +125,10 @@ const SIGNATURES: Record<string, Signature> = {
   fxOn: { root: 48, degrees: [0, 5, 7, 12, 17, 19, 24, 29], step: 0.045, voices: ['stab', 'chip'], hit: 'boom', vol: 0.75 }, // Dragon Ball power-up
   fxOff: { root: 84, degrees: [0, -5, -9, -12, -17, -24], step: 0.1, voices: ['bell', 'boom'], len: 2.6 }, // Solo Leveling shutdown
 
+  // ---- Logo ----
+  // Studio-ident style: two deep hits (tu-dum) then a rising shimmer
+  brandIdent: { root: 36, degrees: [0, 0, 48, 55, 60, 64], step: 0.14, voices: ['boom', 'boom', 'bell', 'bell', 'bell', 'bell'], len: 3.2 },
+
   // ---- Window lights ----
   winClose: { root: 50, degrees: [12, 7, 3, 0], step: 0.08, voices: ['stab', 'gong'], hit: 'slash' }, // Death Note
   winMin: { root: 86, degrees: [0, -2, -5, -9], step: 0.08, voices: ['bell', 'flute'] }, // Ghibli

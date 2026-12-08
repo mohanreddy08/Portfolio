@@ -16,7 +16,7 @@
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="#top" (click)="$event.preventDefault(); scrollToSection('#top')" aria-label="Mohan Reddy Devireddy Home">
+    <a class="brand" href="#top" (mouseenter)="sfx.playBrandHover()" (click)="$event.preventDefault(); onBrandClick($event)" aria-label="Mohan Reddy Devireddy Home">
       <span class="brand-mark" aria-hidden="true">MR</span>
       <span class="brand-text">mohan.dev</span>
     </a>

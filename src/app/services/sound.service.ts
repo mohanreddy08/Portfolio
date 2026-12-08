@@ -427,6 +427,22 @@ export class SoundService {
     });
   }
 
+  /** Logo hover: two-note chime (bell + koto). */
+  playBrandHover(): void {
+    if (!this.enabled() || !this.ctx || this.ctx.state !== 'running') return;
+    if (this.ctx.currentTime < this.busyUntil) return;
+    const now = performance.now();
+    if (now - this.lastHoverAt < 150) return;
+    this.lastHoverAt = now;
+    const audio = this.ctx;
+    const bus = audio.createGain();
+    bus.gain.setValueAtTime(1, audio.currentTime);
+    bus.connect(this.dryGain ?? this.masterGain ?? audio.destination);
+    if (this.wetInput) bus.connect(this.wetInput);
+    this.scheduleSilkNote(audio, bus, { freq: midi(91), duration: 0.5, gain: 0.07, voice: 'bell', pan: -0.2 });
+    this.scheduleSilkNote(audio, bus, { freq: midi(98), duration: 0.5, gain: 0.06, voice: 'bell', delay: 0.07, pan: 0.2 });
+  }
+
   /** Header nav hover: a different instrument per link. */
   playNavHover(index: number): void {
     if (!this.enabled() || !this.ctx || this.ctx.state !== 'running') return;

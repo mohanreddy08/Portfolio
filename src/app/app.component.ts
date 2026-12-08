@@ -284,7 +284,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
     const reducedMotion =
       typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const igniteDelay = reducedMotion ? 0 : 115;
+    const igniteDelay = reducedMotion ? 0 : 320;
+
+    // Whole-app reaction: the page content itself plays a per-theme effect (see styles.css [data-tx])
+    if (!reducedMotion) {
+      const body = document.body;
+      body.dataset['tx'] = next;
+      body.style.setProperty('--tx-oy', `${window.scrollY + window.innerHeight / 2}px`);
+    }
 
     // Flip the actual DOM theme + 3D WebGL palette right at effect peak
     this.themeApplyTimer = setTimeout(() => {
@@ -318,6 +325,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.themeFlipTimer = setTimeout(() => this.themeFlipping.set(false), 540);
     this.lampClearTimer = setTimeout(() => {
       this.themeTransitions.update((list) => list.filter((item) => item.id !== fxId));
+      delete document.body.dataset['tx'];
     }, 1000);
   }
 
@@ -413,6 +421,33 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** Logo click: studio-ident sting, mark power-on, code-glyph burst and a light sweep along the header. */
+  onBrandClick(event: Event): void {
+    this.sfx.play('brandIdent');
+    this.scrollToSection('#top', undefined, true);
+    if (!this.fxEnabled() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const brand = event.currentTarget as HTMLElement;
+    const mark = brand.querySelector<HTMLElement>('.brand-mark');
+    if (mark) {
+      mark.classList.remove('brand-boot');
+      void mark.offsetWidth;
+      mark.classList.add('brand-boot');
+      setTimeout(() => mark.classList.remove('brand-boot'), 1000);
+    }
+    const r = (mark ?? brand).getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    this.spawnShardFan(x, y, '#38bdf8', 10, 0, 360, 56, 'code', ['{ }', '</>', '⚡', '</>', '{ }']);
+    const fxEl = document.createElement('div');
+    fxEl.className = 'nav-fx';
+    fxEl.dataset['type'] = 'logo';
+    fxEl.style.setProperty('--sx', `${x}px`);
+    fxEl.style.setProperty('--sy', `${y}px`);
+    fxEl.style.setProperty('--sc', '#38bdf8');
+    document.body.appendChild(fxEl);
+    setTimeout(() => fxEl.remove(), 1100);
+  }
+
   /** Header nav click: cinematic light streak + a themed glyph burst unique to each link. */
   onNavFx(event: Event, section: string): void {
     if (!this.fxEnabled() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -431,13 +466,22 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const f = fx[section];
     if (!f) return;
     this.spawnShardFan(x, y, f.color, f.count, f.from, f.to, f.dist, f.style, f.glyphs);
-    const streak = document.createElement('div');
-    streak.className = 'nav-streak';
-    streak.style.top = `${y}px`;
-    streak.style.setProperty('--sx', `${x}px`);
-    streak.style.setProperty('--sc', f.color);
-    document.body.appendChild(streak);
-    setTimeout(() => streak.remove(), 800);
+    const types: Record<string, string> = {
+      about: 'iris',
+      projects: 'streak',
+      experience: 'curtain',
+      skills: 'diag',
+      credentials: 'vignette',
+      contact: 'ripple2'
+    };
+    const fxEl = document.createElement('div');
+    fxEl.className = 'nav-fx';
+    fxEl.dataset['type'] = types[section] ?? 'streak';
+    fxEl.style.setProperty('--sx', `${x}px`);
+    fxEl.style.setProperty('--sy', `${y}px`);
+    fxEl.style.setProperty('--sc', f.color);
+    document.body.appendChild(fxEl);
+    setTimeout(() => fxEl.remove(), 1000);
   }
 
   private spawnShardFan(
