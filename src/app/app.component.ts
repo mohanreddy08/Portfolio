@@ -104,12 +104,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly emailJsConfig = {
-    publicKey: 'YOUR_EMAILJS_PUBLIC_KEY',
-    serviceId: 'YOUR_EMAILJS_SERVICE_ID',
-    templateId: 'YOUR_EMAILJS_TEMPLATE_ID'
+    publicKey: 'r043KgFijo27Azwvp',
+    serviceId: 'service_pbj5lao',
+    templateId: 'template_ye9ynnk'
   };
 
   ngAfterViewInit(): void {
+    emailjs.init({ publicKey: this.emailJsConfig.publicKey });
+
     const savedTheme = localStorage.getItem('mohan-portfolio-theme');
     if (savedTheme === 'light' || savedTheme === 'dark') {
       this.theme.set(savedTheme);
@@ -316,18 +318,23 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     }
 
     const rawSubject = `Portfolio Inquiry from ${name}`;
+    const submittedAt = new Date().toLocaleString('en-IN', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
     const rawBody = `Hi Mohan,\n\n${message}\n\nBest regards,\n${name}\n(${email})`;
     const encSubject = encodeURIComponent(rawSubject);
     const encBody = encodeURIComponent(rawBody);
     const mailtoUrl = `mailto:${this.contactEmail}?subject=${encSubject}&body=${encBody}`;
     const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${this.contactEmail}&su=${encSubject}&body=${encBody}`;
-    const plainText = `To: ${this.contactEmail}\nSubject: ${rawSubject}\n\n${rawBody}`;
+    const plainText = `To: ${this.contactEmail}\nSubject: ${rawSubject}\nTime: ${submittedAt}\n\n${rawBody}`;
 
     this.sendingEmail.set(true);
     let delivered = false;
-    let method = 'EmailJS';
+    let errorDetail = '';
 
     const hasKeys =
+      Boolean(this.emailJsConfig.publicKey && this.emailJsConfig.serviceId && this.emailJsConfig.templateId) &&
       !this.emailJsConfig.publicKey.startsWith('YOUR_') &&
       !this.emailJsConfig.serviceId.startsWith('YOUR_') &&
       !this.emailJsConfig.templateId.startsWith('YOUR_');
@@ -338,41 +345,22 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           this.emailJsConfig.serviceId,
           this.emailJsConfig.templateId,
           {
-            to_name: 'Mohan Reddy',
-            to_email: this.contactEmail,
-            from_name: name,
-            from_email: email,
-            reply_to: email,
-            subject: rawSubject,
-            message
+            name,
+            email,
+            title: rawSubject,
+            message,
+            time: submittedAt
           },
           { publicKey: this.emailJsConfig.publicKey }
         );
         delivered = res.status === 200;
-      } catch {
+      } catch (err: unknown) {
         delivered = false;
-      }
-    }
-
-    if (!delivered) {
-      method = 'FormSubmit';
-      try {
-        const response = await fetch(`https://formsubmit.co/ajax/${this.contactEmail}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            name,
-            email,
-            message,
-            _subject: rawSubject,
-            _template: 'table',
-            _replyto: email
-          })
-        });
-        const json = (await response.json().catch(() => ({}))) as { success?: string | boolean };
-        delivered = response.ok && (json.success === 'true' || json.success === true);
-      } catch {
-        delivered = false;
+        if (err && typeof err === 'object' && 'text' in err && typeof (err as { text?: unknown }).text === 'string') {
+          errorDetail = (err as { text: string }).text;
+        } else if (err instanceof Error) {
+          errorDetail = err.message;
+        }
       }
     }
 
@@ -381,11 +369,11 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       visible: true,
       fallback: !delivered,
       badge: delivered
-        ? `Delivered Automatically via ${method} to ${this.contactEmail}`
+        ? `Email Sent Automatically via EmailJS (${submittedAt})`
         : hasKeys
-          ? 'Instant send unavailable — use quick options below'
-          : 'Add EmailJS keys in app.component.ts (or send via quick options below)',
-      preview: `Subject: ${rawSubject}\nFrom: ${name} (${email})\n${message}`,
+          ? `Direct send failed${errorDetail ? `: ${errorDetail}` : ' — use quick options below'}`
+          : 'EmailJS credentials are missing — use quick options below',
+      preview: `Subject: ${rawSubject}\nFrom: ${name} (${email})\nTime: ${submittedAt}\n${message}`,
       gmailUrl,
       mailtoUrl,
       plainText
@@ -396,10 +384,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.senderEmail = '';
       this.senderMessage = '';
       this.sfx.play('success');
-      this.showToast(`Message sent automatically via ${method}!`);
+      this.showToast('Email sent successfully via EmailJS!');
     } else {
       this.sfx.play('click');
-      this.showToast('Send via Gmail Web, Mail App, or Copy below.');
+      this.showToast('Could not send via EmailJS — use Gmail Web, Mail App, or Copy below.');
     }
   }
 
