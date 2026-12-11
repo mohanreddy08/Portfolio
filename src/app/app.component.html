@@ -172,12 +172,10 @@
         </div>
       </div>
 
-      <aside class="hero-card apple-window reveal in-view" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
+      <aside #profileCard class="hero-card apple-window profile-window reveal in-view" [class.profile-min]="profileMin()" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
         <div class="apple-window-bar">
           <div class="apple-lights">
-            <button type="button" class="apple-light is-close" aria-label="Close window" (click)="windowLight($event, 'close')"></button>
-            <button type="button" class="apple-light is-min" aria-label="Minimize window" (click)="windowLight($event, 'min')"></button>
-            <button type="button" class="apple-light is-max" aria-label="Zoom window" (click)="windowLight($event, 'max')"></button>
+            <button type="button" class="apple-light is-min" aria-label="Minimize to island" (click)="minimizeProfile($event, profileCard)"></button>
           </div>
           <span class="apple-window-title">profile.app &mdash; Mohan Reddy D.</span>
         </div>
@@ -198,6 +196,13 @@
           <div class="metric-item"><span class="metric-value">5+</span><span class="metric-label">Full-Stack &amp; AI Builds</span></div>
         </div>
       </aside>
+      @if (profileMin()) {
+        <button type="button" class="profile-island" aria-label="Open profile" (click)="restoreProfile()">
+          <span class="pi-avatar">MR</span>
+          <span class="pi-text"><b>Mohan Reddy D.</b><small>Tap to open profile</small></span>
+          <span class="pi-pulse" aria-hidden="true"></span>
+        </button>
+      }
     </div>
   </section>
 

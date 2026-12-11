@@ -39,6 +39,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   readonly theme = signal<ThemeMode>('dark');
   readonly fxEnabled = signal<boolean>(true);
+  readonly profileMin = signal<boolean>(false);
   readonly mobileMenuOpen = signal<boolean>(false);
   readonly activeFilter = signal<ProjectCategory>('all');
   readonly activeCredTab = signal<CredentialTab>('certifications');
@@ -394,6 +395,23 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const [style, count, from, to, dist] = styles[el.dataset['section'] ?? 'hero'] ?? styles['hero'];
     this.spawnShardFan(rect.left + rect.width / 2, rect.top + rect.height / 2, color, count, from, to, dist, style);
     void index;
+  }
+
+  /** Profile card minimize: shrinks into a Dynamic-Island style pill docked on the right edge. */
+  minimizeProfile(event: MouseEvent, card: HTMLElement): void {
+    event.stopPropagation();
+    this.sfx.play('winMin');
+    const r = card.getBoundingClientRect();
+    const targetX = window.innerWidth - 90;
+    const targetY = window.innerHeight / 2;
+    card.style.setProperty('--mx', `${targetX - (r.left + r.width / 2)}px`);
+    card.style.setProperty('--my', `${targetY - (r.top + r.height / 2)}px`);
+    this.profileMin.set(true);
+  }
+
+  restoreProfile(): void {
+    this.sfx.play('winMax');
+    this.profileMin.set(false);
   }
 
   /** Apple window traffic lights: close shatters, minimize folds, zoom blooms. */
